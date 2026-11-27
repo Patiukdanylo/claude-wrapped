@@ -32,8 +32,10 @@ class ReportTest(unittest.TestCase):
 
     def test_html_is_self_contained_and_has_no_prompt_text(self):
         html = render_html(self.res)
-        self.assertNotRegex(html, r"(src|href)=\"https?://(?!arxiv|www\.|trychroma|knowledge|today|metr|dev\.to)")
-        self.assertNotIn("fonts.googleapis", html)
+        # Source links are fine (a click is a navigation); loading anything from the network is not.
+        self.assertNotRegex(html, r"src=[\"']?(https?:)?//")
+        self.assertNotRegex(html, r"<link\b|@import|url\(\s*[\"']?https?:")
+        self.assertIn("default-src 'none'", html)
         low = html.lower()
         for text in TYPED_TEXTS:
             if len(text.split()) >= 2:

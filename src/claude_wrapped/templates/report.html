@@ -37,7 +37,8 @@ h2{font-size:clamp(40px,7vw,88px)}
 .bars{display:grid;gap:8px}
 .bar{display:grid;grid-template-columns:minmax(90px,170px) 1fr 64px;gap:12px;align-items:center;font-size:15px}
 .bar i{display:block;height:14px;background:var(--track);border-radius:2px;overflow:hidden}
-.bar i u{display:block;height:100%;background:var(--mark)}
+.bar i u{display:block;height:100%;background:var(--mark);border-radius:2px}
+#fluency .bar i u{background:var(--cobalt)}
 .bar em{font-style:normal;font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
 .cols{display:flex;align-items:flex-end;gap:4px;height:150px}
 .cols div{flex:1;background:var(--mark);border-radius:2px 2px 0 0;min-height:2px}
@@ -130,6 +131,9 @@ if(W.top_words&&W.top_words.length){card("words","pink",'<div class="eyebrow">Yo
 var MIR=D.insights.filter(function(i){return i.layer!=="coach"});
 card("tone","black",'<div class="eyebrow">Act 2 · Mirror</div><h2>How you talk to it</h2>'+bars([["please",T.counts.please,pct(T.shares.please)],["thanks",T.counts.thanks,pct(T.shares.thanks)],["praise",T.counts.praise,pct(T.shares.praise)],["swearing",T.counts.swear,pct(T.shares.swear)],["corrections",Math.round((C.overall.rate||0)*C.overall.n),pct(C.overall.rate)]])+(T.temperature_by_time&&Object.keys(T.temperature_by_time).length?'<p class="eyebrow" style="margin-top:8px">Emotional temperature: prompts with praise or swearing</p>'+bars(Object.keys(T.temperature_by_time).map(function(k){return[k,T.temperature_by_time[k]||0,pct(T.temperature_by_time[k])]})):''));
 var colors=["lime","cobalt","pink","plum","orange","paper"];
+var FL=D.fluency;
+if(FL&&FL.sessions>=20){card("fluency","paper",'<div class="eyebrow">Mirror · AI Fluency fingerprint</div><h2>How you steer</h2><p class="lede soft">Share of your '+fmt(FL.sessions)+' sessions (4+ prompts) that show each behaviour at least once. The black tick is the AI Fluency Index.</p><div class="bars">'+Object.keys(FL.behaviours).map(function(k){var b=FL.behaviours[k];return '<div class="bar"><span>'+esc(k)+'</span><i style="position:relative;overflow:visible"><u style="width:'+(100*(b.you||0)).toFixed(1)+'%"></u><b style="position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--fg);left:calc('+(100*b.index).toFixed(1)+'% - 1px)"></b></i><em>'+pct(b.you)+' / '+pct(b.index)+'</em></div>'}).join("")+'</div><div class="ref"><span><b>Compared with:</b> 9,830 Claude.ai conversations, January 2026. <a href="https://academy.claude.com/tutorials/the-ai-fluency-index" rel="noreferrer">Anthropic, AI Fluency Index</a></span><span class="caveat">Rough word-list proxies against a classifier, and coding sessions against chats. Read the shape, not the score.</span></div>')}
+
 function insightCard(i,k){card("i-"+i.id,colors[k%colors.length],'<div class="eyebrow">'+esc({coach:"Coach · tested on your data",wrapped:"Wrapped",mirror:"Mirror"}[i.layer]||"")+'</div><div class="insight"><h2>'+esc(i.title)+'</h2><div class="big">'+esc(i.big)+'</div><p class="lede">'+esc(i.text)+'</p><div class="ref"><span><b>Compared with:</b> '+esc(i.baseline)+' <a href="'+esc(i.source.url)+'" rel="noreferrer">'+esc(i.source.name)+'</a></span><span class="caveat">'+esc(i.caveat)+'</span><span class="n">n = '+fmt(i.n)+'</span></div></div>')}
 MIR.forEach(insightCard);
 

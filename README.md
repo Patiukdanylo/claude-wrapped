@@ -45,6 +45,9 @@ longest autonomous run, and Claude's side (tool calls, models, words written bac
 
 **2. Mirror**: how you talk to your agent. Politeness, mood ratio, prompt length, re-prompts, reading speed,
 curiosity (learning vs delegating), I vs we, interrupts, typos and languages, each next to a published baseline.
+It also draws an **AI Fluency fingerprint**: how often your sessions show the behaviours from Anthropic's AI Fluency Index.
+
+<p><img src="docs/img/fluency.png" width="70%" alt="AI Fluency fingerprint: your share per behaviour against the index"></p>
 
 **3. Coach**: advice that is tested on your history. How your correction rate ("still broken") changes after failed
 fixes, by time of day, deep into a session, by context size, per project and after switching projects.
@@ -101,7 +104,7 @@ claude-wrapped demo --open           # a synthetic user, for a first look
 `src/claude_wrapped/metrics/` holds one module per family. Each one is tested on a synthetic config dir.
 
 - **volume, rhythm, streaks, records**: how much, when, and personal bests
-- **words, tone, typos, curiosity, pronouns**: how you write
+- **words, tone, typos, curiosity, pronouns, fluency**: how you write and steer
 - **corrections**: the core metric, split by failed-fix chain, time, session depth, prompt length and project
 - **context**: correction rate by context size, and reading speed between turns
 - **juggling**: switching projects within 10 minutes, and parallel sessions
@@ -115,6 +118,7 @@ Rules live in `insights.py`. Every idea, tested or not, is listed in [insights-b
 git clone https://github.com/Patiukdanylo/claude-wrapped && cd claude-wrapped
 PYTHONPATH=src python3 -m unittest discover -s tests -t .
 PYTHONPATH=src python3 -m claude_wrapped demo --open
+scripts/screenshots.sh   # rebuild the README images from the demo user (needs Chrome)
 ```
 
 Pipeline: `readers/` → `Dataset` (`model.py`) → `metrics/` → `insights.py` → `render.py` + `templates/report.html`.

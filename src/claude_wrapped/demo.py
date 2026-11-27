@@ -16,7 +16,10 @@ ASKS = ["add a dark mode toggle to the settings page", "write tests for the logi
         "can we move the config into env variables please", "add a loading skeleton to the dashboard",
         "write a migration for the new orders table", "clean up the unused imports", "make the mobile menu work",
         "how does the auth middleware decide who is logged in?", "plan the next feature with me before coding",
-        "add an export to csv button", "summarise what changed today"]
+        "add an export to csv button", "summarise what changed today",
+        "i want the settings to save automatically so that nobody loses work", "make it look like this example: a clean stripe-style checkout",
+        "are you sure that is the bug?", "what do you think, should we use redis for this?", "explain why the test fails, step by step",
+        "keep it concise and show it as a table", "for context: the api runs on node 20", "double-check the migration before we run it"]
 FIXES = ["still broken", "still not working, same error", "that didn't fix it", "wrong file, i said the header",
          "it broke again after the last change", "not what i meant", "still doesnt work"]
 HAPPY = ["perfect, thanks", "nice, works now", "great job", "thank you!", "love it", "ok"]

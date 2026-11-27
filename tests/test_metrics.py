@@ -69,6 +69,13 @@ class MetricsTest(unittest.TestCase):
         ds = Dataset([Prompt(datetime(2026, 4, 1), "i think i, we and you", "prompt", 0, 0, "", "s", "t")], [], ["t"], datetime(2026, 4, 2))
         self.assertEqual(pronouns.compute(ds)["per_100_words"], {"i": 33.33, "we": 16.67, "you": 16.67})
 
+    def test_fluency_proxies(self):
+        from claude_wrapped.metrics.fluency import RX
+        self.assertTrue(RX["questions reasoning"].search("are you sure that is the bug?"))
+        self.assertTrue(RX["consults on approach"].search("what do you think, should we use redis"))
+        self.assertFalse(RX["checks facts"].search("make the button blue"))
+        self.assertEqual(self.res["fluency"]["sessions"], 1)  # s1 has 4 typed prompts, s2 only 2
+
     def test_reprompt_rule(self):
         from datetime import datetime
         from claude_wrapped.metrics.corrections import is_reprompt
