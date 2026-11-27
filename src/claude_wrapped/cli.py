@@ -30,8 +30,9 @@ def _args(argv):
         if name != "demo":
             p.add_argument("--dir", action="append", default=[], help="Claude config dir (repeatable); default: auto-detect")
             p.add_argument("--jobs", type=int, default=0, help="worker processes for transcripts (0 = auto, 1 = off)")
-            p.add_argument("--year", type=int, help="only this calendar year, e.g. 2026")
-            p.add_argument("--since", type=datetime.fromisoformat, help="only from this date on (YYYY-MM-DD)")
+            period = p.add_mutually_exclusive_group()
+            period.add_argument("--year", type=int, help="only this calendar year, e.g. 2026")
+            period.add_argument("--since", type=datetime.fromisoformat, help="only from this date on (YYYY-MM-DD)")
         if name == "analyse":
             p.add_argument("-o", "--out", default="out/aggregates.json", help="where to write the JSON")
         if name in ("render", "demo"):
