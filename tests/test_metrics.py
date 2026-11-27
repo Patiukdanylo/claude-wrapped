@@ -54,6 +54,7 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(c["by_previous_corrections"]["1"], {"n": 1, "rate": 1.0})
         self.assertEqual(set(c["by_time"]), {"morning", "evening", "night"})
         self.assertEqual(c["reprompts"]["n"], 4)  # 3 pairs in s1, 1 pair in s2 (texts differ)
+        self.assertEqual(c["run_endings"], {"session ended": 1})  # s1 ends on "still not working"
 
     def test_context_and_scripts(self):
         self.assertEqual(self.res["context"]["by_context"], {"<40k": {"n": 1, "rate": 1.0}})  # "still broken" after a 1k reply

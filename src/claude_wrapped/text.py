@@ -9,6 +9,7 @@ PASTED = re.compile(r"\[Pasted text #\d+ \+(\d+) lines\]")
 COMMAND = re.compile(r"/[\w:.-]+")
 WORD = re.compile(r"[a-z][a-z']+")
 CORRECTION = re.compile(r"\b(still|again|doesn'?t|didn'?t|not working|wrong|broken|i said|i told you|not what)\b", re.I)
+AGREE = re.compile(r"\b(you'?re (absolutely |completely |totally )?right|you are (absolutely |completely )?right|my mistake|good catch)\b", re.I)
 SCRIPTS = {"Cyrillic": re.compile(r"[\u0400-\u04ff]"), "CJK": re.compile(r"[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]"),
            "Arabic": re.compile(r"[\u0600-\u06ff]"), "Greek": re.compile(r"[\u0370-\u03ff]"),
            "Hebrew": re.compile(r"[\u0590-\u05ff]"), "Devanagari": re.compile(r"[\u0900-\u097f]")}

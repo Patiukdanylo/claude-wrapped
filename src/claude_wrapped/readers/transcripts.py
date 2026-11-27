@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 
 from ..model import Reply, Session, TurnPrompt
-from ..text import clean, is_fix, is_typed
+from ..text import AGREE, clean, is_fix, is_typed
 
 SKIP = tuple(f'"type":"{t}' for t in ("file-history-snapshot", "attachment", "summary", "queue-operation",
                                        "last-prompt", "ai-title", "api-request", "tools-used", "data-flow"))
@@ -79,7 +79,9 @@ def read_session(path: Path, source: str) -> Session | None:
                     if p.get("type") == "tool_use":
                         rep.tools.append(str(p.get("name") or "?"))
                     elif p.get("type") == "text":
-                        rep.words += len(str(p.get("text") or "").split())
+                        txt = str(p.get("text") or "")
+                        rep.words += len(txt.split())
+                        rep.agrees = rep.agrees or bool(AGREE.search(txt[:400]))
                 u = msg.get("usage") if isinstance(msg.get("usage"), dict) else {}
                 rep.output_tokens = max(rep.output_tokens, _int(u.get("output_tokens")))
                 rep.context_tokens = max(rep.context_tokens, sum(_int(u.get(k)) for k in CONTEXT_KEYS))

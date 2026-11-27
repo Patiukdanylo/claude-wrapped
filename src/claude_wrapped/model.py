@@ -43,6 +43,7 @@ class Reply:
     words: int = 0
     output_tokens: int = 0
     context_tokens: int = 0
+    agrees: bool = False  # said "you're right" or similar; the reply text is not kept
 
 
 @dataclass

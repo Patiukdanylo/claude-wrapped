@@ -13,6 +13,9 @@ PATTERNS = {
 }
 
 
+BANDS = (("night", 0, 5), ("morning", 6, 11), ("afternoon", 12, 17), ("evening", 18, 23))
+
+
 def compute(ds: Dataset) -> dict:
     T = [p for p in ds.typed if p.text]
     counts = {k: sum(bool(rx.search(p.text)) for p in T) for k, rx in PATTERNS.items()}
@@ -22,8 +25,14 @@ def compute(ds: Dataset) -> dict:
         m["n"] += 1
         for k, rx in PATTERNS.items():
             m[k] += bool(rx.search(p.text))
+    bands: dict[str, list[int]] = {b: [0, 0] for b, *_ in BANDS}
+    for p in T:
+        b = bands[next(n for n, lo, hi in BANDS if lo <= p.when.hour <= hi)]
+        b[0] += bool(PATTERNS["swear"].search(p.text) or PATTERNS["praise"].search(p.text))
+        b[1] += 1
     return {
         "counts": counts,
+        "temperature_by_time": {k: share(h, n) for k, (h, n) in bands.items() if n >= 40},
         "shares": {k: share(v, len(T)) for k, v in counts.items()},
         "by_month": dict(sorted(by_month.items())),
     }
