@@ -100,7 +100,7 @@ function fingerprint(hours,size,stroke,fill){
   var ticks="";[0,6,12,18].forEach(function(h){var a=(h/24)*2*Math.PI-Math.PI/2;ticks+='<text x="'+(cx+Math.cos(a)*(r1+size*.06)).toFixed(1)+'" y="'+(cx+Math.sin(a)*(r1+size*.06)+5).toFixed(1)+'" font-size="'+(size/30).toFixed(0)+'" text-anchor="middle" fill="currentColor" opacity=".6" font-family="ui-monospace,Menlo,monospace">'+(h<10?"0":"")+h+'</text>'});
   return '<svg viewBox="0 0 '+size+' '+size+'" role="img" aria-label="Prompts by hour of day"><path d="'+d+'" fill="'+fill+'" opacity=".9"/>'+out+'<circle cx="'+cx+'" cy="'+cx+'" r="'+r0*.55+'" fill="'+stroke+'"/>'+ticks+'</svg>'}
 
-var span=V.first_day?(new Date(V.first_day).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+" – "+new Date(D.meta.generated).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})):"";
+var span=V.first_day?(new Date(V.first_day+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+" – "+new Date(D.meta.generated).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})):"";
 var P=D.persona||{name:"",why:""};
 
 /* ACT 1: WRAPPED */

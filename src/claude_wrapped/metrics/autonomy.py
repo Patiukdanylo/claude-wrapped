@@ -45,7 +45,7 @@ def compute(ds: Dataset) -> dict:
     secs = [t for _, t, _ in T]
     calls = [c for *_, c in T]
     longest = max(T, key=lambda t: t[1])
-    lev = max((t for t in T if t[0].words), key=lambda t: t[1] / max(1, t[0].words))
+    lev = max(T, key=lambda t: t[1] / max(1, t[0].words))
     sessions = [s for s in ds.sessions if s.prompts]
     auto = sum(any(m in s.modes for m in ("bypassPermissions", "auto", "acceptEdits")) for s in sessions)
     return {

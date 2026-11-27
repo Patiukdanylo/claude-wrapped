@@ -62,6 +62,13 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(script_of("зроби кнопку синьою"), "Cyrillic")
         self.assertIsNone(script_of("make the button blue"))
 
+    def test_pronouns_lone_i(self):
+        from datetime import datetime
+        from claude_wrapped.metrics import pronouns
+        from claude_wrapped.model import Dataset, Prompt
+        ds = Dataset([Prompt(datetime(2026, 4, 1), "i think i, we and you", "prompt", 0, 0, "", "s", "t")], [], ["t"], datetime(2026, 4, 2))
+        self.assertEqual(pronouns.compute(ds)["per_100_words"], {"i": 33.33, "we": 16.67, "you": 16.67})
+
     def test_reprompt_rule(self):
         from datetime import datetime
         from claude_wrapped.metrics.corrections import is_reprompt

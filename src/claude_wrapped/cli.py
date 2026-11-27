@@ -14,6 +14,9 @@ from .metrics import analyse
 from .readers import find_config_dirs, load
 
 
+COMMANDS = ("scan", "analyse", "analyze", "render", "demo")
+
+
 def _args(argv):
     ap = argparse.ArgumentParser(prog="claude-wrapped", description="A local report on how you work with Claude Code.")
     ap.add_argument("--version", action="version", version=f"claude-wrapped {__version__}")
@@ -34,10 +37,10 @@ def _args(argv):
             p.add_argument("--open", action="store_true", help="open the report in your browser")
         if name == "render":
             p.add_argument("--from", dest="src", help="render from an aggregates JSON instead of reading history")
-    a = ap.parse_args(argv)
-    if a.cmd is None:
-        a = ap.parse_args(["render", *(argv or [])])
-    return a
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv or (argv[0] not in COMMANDS and argv[0] not in ("-h", "--help", "--version")):
+        argv = ["render", *argv]  # `claude-wrapped --open` means `claude-wrapped render --open`
+    return ap.parse_args(argv)
 
 
 def _write_report(res: dict, a) -> int:

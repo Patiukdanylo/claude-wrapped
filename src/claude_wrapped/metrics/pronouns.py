@@ -2,7 +2,11 @@
 from collections import Counter, defaultdict
 
 from ..model import Dataset
+import re
+
 from ..text import tokens
+
+LONE_I = re.compile(r"(?<![\w'])i(?![\w'])", re.I)  # tokens() skips one-letter words
 
 GROUPS = {"i": {"i", "i'm", "i've", "i'll", "i'd", "im", "me", "my", "mine", "myself"},
           "we": {"we", "we're", "we've", "we'll", "let's", "lets", "us", "our", "ours"},
@@ -18,7 +22,7 @@ def compute(ds: Dataset) -> dict:
     total, words = Counter(), 0
     months: dict[str, list] = defaultdict(lambda: [Counter(), 0])
     for p in ds.typed:
-        toks = tokens(p.text) + [w for w in p.text.lower().split() if w == "i"]
+        toks = tokens(p.text) + ["i"] * len(LONE_I.findall(p.text))
         m = months[p.when.strftime("%Y-%m")]
         for t in toks:
             g = WHICH.get(t)

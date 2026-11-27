@@ -25,6 +25,12 @@ class CliTest(unittest.TestCase):
             self.assertEqual(json.loads(out.read_text())["volume"]["prompts"], 6)
             self.assertIn("Claude Wrapped", html.read_text())
 
+    def test_bare_flags_mean_render(self):
+        from claude_wrapped.cli import _args
+        a = _args(["--redact", "-o", "x.html"])
+        self.assertEqual((a.cmd, a.redact, a.out), ("render", True, "x.html"))
+        self.assertEqual(_args([]).cmd, "render")
+
     def test_no_history(self):
         with tempfile.TemporaryDirectory() as tmp, redirect_stderr(StringIO()), redirect_stdout(StringIO()):
             empty = Path(tmp) / ".claude"

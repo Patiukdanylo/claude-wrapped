@@ -1,5 +1,8 @@
 # Claude Wrapped
 
+[![tests](https://github.com/Patiukdanylo/claude-wrapped/actions/workflows/tests.yml/badge.svg)](https://github.com/Patiukdanylo/claude-wrapped/actions/workflows/tests.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-c8f53c.svg)](LICENSE)
+
 **An honest, research-backed Wrapped for your Claude Code history.** It runs on your machine, reads your local
 history and turns it into a visual story: what you did, how you talk to your agent, and which habits cost you time.
 Every piece of advice is checked against your own data first.
@@ -58,6 +61,11 @@ On a phone it reads as a story: one card per screen. On a laptop, use the arrow 
 <p><img src="docs/img/mobile.png" alt="Three cards on a phone-sized screen"></p>
 
 <p><img src="docs/img/share-card.png" width="320" alt="Share card: persona, hour fingerprint and four stats"></p>
+
+## How it differs
+
+Most Claude Code wrappeds count tokens, streaks and models. This one counts those too, then asks what your
+history says about your habits, compares it with published research, and hides anything the data cannot back up.
 
 ## Honest by design
 
