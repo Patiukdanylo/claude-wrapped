@@ -90,7 +90,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"read in {took:.1f}s")
         return 0
     if not ds.typed:
-        print("History found, but no typed prompts in it yet.", file=sys.stderr)
+        print("No typed prompts in that period." if a.year or a.since else "History found, but no typed prompts in it yet.",
+              file=sys.stderr)
         return 1
     res = analyse(ds)
     if a.cmd == "render":
