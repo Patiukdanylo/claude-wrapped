@@ -3,10 +3,12 @@ from __future__ import annotations
 
 from .. import __version__
 from ..model import Dataset
-from . import corrections, rhythm, sessions, streaks, tone, tools, volume, words
+from . import (autonomy, corrections, curiosity, juggling, pronouns, records, rhythm, sessions, streaks, tone,
+               tools, typos, volume, words)
 
 FAMILIES = {m.__name__.rsplit(".", 1)[-1]: m.compute
-            for m in (volume, rhythm, streaks, words, tone, corrections, sessions, tools)}
+            for m in (volume, rhythm, streaks, records, words, tone, typos, curiosity, pronouns, corrections,
+                      juggling, sessions, autonomy, tools)}
 
 
 def analyse(ds: Dataset) -> dict:
@@ -14,4 +16,7 @@ def analyse(ds: Dataset) -> dict:
                           "sources": ds.sources, "prompt_text_included": False}}
     for name, fn in FAMILIES.items():
         out[name] = fn(ds)
+    from ..insights import build, persona
+    out["insights"] = build(out)
+    out["persona"] = persona(out) if out["volume"]["prompts"] else None
     return out

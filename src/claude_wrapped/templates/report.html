@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Claude Wrapped</title>
+<style>
+/* A reel of full-bleed cards in three acts (Wrapped, Mirror, Coach). Self-contained: no fonts, images or
+   scripts are loaded from the network, so the report works offline and leaks nothing. */
+:root{--ink:#0e0e10;--paper:#f7f5ef;--lime:#c8f53c;--pink:#ff5ca8;--cobalt:#2f3dff;--orange:#ff7a1f;--plum:#2b1340;--black:#111113;
+  --display:"Avenir Next Condensed","Arial Narrow","Helvetica Neue",system-ui,sans-serif;
+  --body:"Helvetica Neue",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-snap-type:y proximity}
+body{margin:0;background:var(--black);color:var(--paper);font-family:var(--body);font-size:17px;line-height:1.5}
+.card{position:relative;overflow:hidden;min-height:100vh;display:flex;align-items:center;padding:72px 0;scroll-snap-align:start}
+.in{position:relative;z-index:1;width:100%;max-width:980px;margin:0 auto;padding:0 24px;display:grid;gap:22px}
+.c-black{background:var(--black);color:var(--paper);--fg:var(--paper);--mark:var(--lime);--soft:rgba(247,245,239,.66);--track:rgba(247,245,239,.13)}
+.c-lime{background:var(--lime);color:var(--ink);--fg:var(--ink);--mark:var(--ink);--soft:rgba(14,14,16,.7);--track:rgba(14,14,16,.13)}
+.c-pink{background:var(--pink);color:var(--ink);--fg:var(--ink);--mark:var(--ink);--soft:rgba(14,14,16,.72);--track:rgba(14,14,16,.14)}
+.c-cobalt{background:var(--cobalt);color:var(--paper);--fg:var(--paper);--mark:var(--lime);--soft:rgba(247,245,239,.78);--track:rgba(247,245,239,.2)}
+.c-orange{background:var(--orange);color:var(--ink);--fg:var(--ink);--mark:var(--ink);--soft:rgba(14,14,16,.72);--track:rgba(14,14,16,.14)}
+.c-plum{background:var(--plum);color:var(--paper);--fg:var(--paper);--mark:var(--pink);--soft:rgba(247,245,239,.72);--track:rgba(247,245,239,.14)}
+.c-paper{background:var(--paper);color:var(--ink);--fg:var(--ink);--mark:var(--ink);--soft:rgba(14,14,16,.66);--track:rgba(14,14,16,.12)}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+h1,h2{font-family:var(--display);font-weight:800;margin:0;letter-spacing:-.02em;line-height:.92}
+h1{font-size:clamp(56px,9.5vw,124px)}
+h2{font-size:clamp(40px,7vw,88px)}
+.mega{font-family:var(--display);font-weight:800;font-size:clamp(88px,19vw,240px);line-height:.85;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.lede{font-size:clamp(19px,2.3vw,24px);max-width:36em;color:var(--fg);margin:0}
+.soft{color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px}
+.stat b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(36px,5vw,56px);line-height:1;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--soft)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(90px,170px) 1fr 64px;gap:12px;align-items:center;font-size:15px}
+.bar i{display:block;height:14px;background:var(--track);border-radius:2px;overflow:hidden}
+.bar i u{display:block;height:100%;background:var(--mark)}
+.bar em{font-style:normal;font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.cols{display:flex;align-items:flex-end;gap:4px;height:150px}
+.cols div{flex:1;background:var(--mark);border-radius:2px 2px 0 0;min-height:2px}
+.axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--soft)}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,13px);grid-auto-columns:13px;justify-content:start;gap:3px;overflow-x:auto;padding-bottom:4px}
+.heat i{width:13px;height:13px;border-radius:2px;background:var(--track)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{border:1.5px solid var(--fg);border-radius:99px;padding:4px 12px;font-size:15px}
+.chips span small{font-family:var(--mono);color:var(--soft);margin-left:6px}
+.insight{display:grid;gap:14px}
+.insight .big{font-family:var(--display);font-weight:800;font-size:clamp(72px,14vw,170px);line-height:.85;letter-spacing:-.03em}
+.ref{font-size:14px;color:var(--soft);border-top:1.5px solid var(--track);padding-top:12px;display:grid;gap:4px}
+.ref a{color:inherit}
+.caveat::before{content:"Caveat: ";font-weight:700}
+.n{font-family:var(--mono);font-size:12px}
+.clock{width:min(420px,100%);justify-self:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+@media (max-width:760px){.two{grid-template-columns:1fr}.bar{grid-template-columns:90px 1fr 52px}}
+.share{display:grid;place-items:center}
+.share svg{width:min(460px,100%);height:auto;border-radius:18px;outline:1.5px solid rgba(247,245,239,.18);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.method{font-size:15px;max-width:44em}
+.method li{margin:6px 0}
+nav.dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);display:grid;gap:7px;z-index:5;mix-blend-mode:difference}
+nav.dots a{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.45}
+nav.dots a:hover{opacity:1}
+body.only nav.dots{display:none}
+body.only .card{min-height:100vh}
+@media print{.card{min-height:0;break-inside:avoid}nav.dots{display:none}}
+</style>
+</head>
+<body>
+<main id="reel"></main>
+<script id="data" type="application/json">__DATA__</script>
+<script id="sharecard" type="text/plain">__SHARE__</script>
+<script>
+(function(){
+"use strict";
+var D=JSON.parse(document.getElementById("data").textContent);
+var SHARE=document.getElementById("sharecard").textContent;
+var V=D.volume,R=D.rhythm,W=D.words,T=D.tone,C=D.corrections,TO=D.tools||{},A=D.autonomy||{},S=D.streaks,REC=D.records||{};
+var el=function(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var fmt=function(n){return n==null?"–":Number(n).toLocaleString("en-US")};
+var pct=function(x){return x==null?"–":(x<0.01&&x>0?(x*100).toFixed(1):Math.round(x*100))+"%"};
+var DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var reel=document.getElementById("reel"),cards=[];
+function card(id,color,inner){var c=el("section","card c-"+color);c.id=id;var i=el("div","in");if(typeof inner==="string")i.innerHTML=inner;else inner.forEach(function(x){i.appendChild(x)});c.appendChild(i);reel.appendChild(c);cards.push(id);return i}
+function bars(rows,max){max=max||Math.max.apply(null,rows.map(function(r){return r[1]}))||1;return '<div class="bars">'+rows.map(function(r){return '<div class="bar"><span>'+esc(r[0])+'</span><i><u style="width:'+(100*r[1]/max).toFixed(1)+'%"></u></i><em>'+(r[2]!=null?r[2]:fmt(r[1]))+'</em></div>'}).join("")+'</div>'}
+function cols(values,labels){var m=Math.max.apply(null,values)||1;return '<div class="cols">'+values.map(function(v,i){return '<div title="'+esc(labels[i]+": "+v)+'" style="height:'+(100*v/m).toFixed(1)+'%"></div>'}).join("")+'</div>'}
+function monthLabel(k){var p=k.split("-");return MON[+p[1]-1]+" "+p[0].slice(2)}
+
+/* generative fingerprint: 24 hours around a circle, one petal per hour, length = prompts that hour */
+function fingerprint(hours,size,stroke,fill){
+  var m=Math.max.apply(null,hours)||1,cx=size/2,r0=size*.1,r1=size*.4,pts=[],out="";
+  for(var h=0;h<24;h++){var a=(h/24)*2*Math.PI-Math.PI/2,r=r0+(r1-r0)*Math.sqrt(hours[h]/m);
+    pts.push([cx+Math.cos(a)*r,cx+Math.sin(a)*r]);
+    out+='<line x1="'+(cx+Math.cos(a)*r0).toFixed(1)+'" y1="'+(cx+Math.sin(a)*r0).toFixed(1)+'" x2="'+(cx+Math.cos(a)*r).toFixed(1)+'" y2="'+(cx+Math.sin(a)*r).toFixed(1)+'" stroke="'+stroke+'" stroke-width="'+(size/90).toFixed(1)+'" stroke-linecap="round"/>'}
+  var d="M"+pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join("L")+"Z";
+  var ticks="";[0,6,12,18].forEach(function(h){var a=(h/24)*2*Math.PI-Math.PI/2;ticks+='<text x="'+(cx+Math.cos(a)*(r1+size*.06)).toFixed(1)+'" y="'+(cx+Math.sin(a)*(r1+size*.06)+5).toFixed(1)+'" font-size="'+(size/30).toFixed(0)+'" text-anchor="middle" fill="currentColor" opacity=".6" font-family="ui-monospace,Menlo,monospace">'+(h<10?"0":"")+h+'</text>'});
+  return '<svg viewBox="0 0 '+size+' '+size+'" role="img" aria-label="Prompts by hour of day"><path d="'+d+'" fill="'+fill+'" opacity=".9"/>'+out+'<circle cx="'+cx+'" cy="'+cx+'" r="'+r0*.55+'" fill="'+stroke+'"/>'+ticks+'</svg>'}
+
+var span=V.first_day?(new Date(V.first_day).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+" – "+new Date(D.meta.generated).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})):"";
+var P=D.persona||{name:"",why:""};
+
+/* ACT 1: WRAPPED */
+card("hero","black",'<div class="two"><div style="display:grid;gap:20px"><div class="eyebrow">Claude Wrapped · '+esc(span)+'</div><h1>Your year<br>with Claude</h1><p class="lede soft">'+fmt(V.prompts)+' prompts, read on your own machine. Nothing left it.</p></div><div class="clock" style="color:var(--paper)">'+fingerprint(R.hours,420,"#c8f53c","#ff5ca8")+'</div></div>');
+card("volume","lime",'<div class="eyebrow">Act 1 · Wrapped</div><div class="mega">'+fmt(V.prompts)+'</div><p class="lede">prompts typed into Claude Code over '+fmt(V.active_days)+' active days. That is '+fmt(V.per_active_day)+' a day when you showed up.</p><div class="grid">'+[["words typed",V.words],["sessions",V.sessions],["projects",V.projects],["screenshots",V.images],["slash commands",V.commands],["lines pasted",V.pasted_lines]].map(function(s){return '<div class="stat"><b>'+fmt(s[1])+'</b><span>'+s[0]+'</span></div>'}).join("")+'</div>');
+var hourRows=R.hours;
+card("rhythm","cobalt",'<div class="eyebrow">When you work</div><h2>Peak hour '+(R.peak_hour<10?"0":"")+R.peak_hour+':00</h2>'+cols(hourRows,hourRows.map(function(_,h){return h+":00"}))+'<div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div><div class="two"><div>'+bars(R.weekdays.map(function(v,i){return[DAYS[i],v]}))+'</div><div class="grid"><div class="stat"><b>'+fmt(R.after_midnight)+'</b><span>prompts between midnight and 5</span></div><div class="stat"><b>'+pct(R.weekend_share)+'</b><span>on weekends</span></div></div></div>');
+(function(){var days=R.days,keys=Object.keys(days);if(!keys.length)return;var start=new Date(keys[0]+"T12:00:00"),end=new Date(D.meta.generated);start.setDate(start.getDate()-((start.getDay()+6)%7));
+  var max=Math.max.apply(null,keys.map(function(k){return days[k]})),cells="";
+  for(var d=new Date(start);d<=end;d.setDate(d.getDate()+1)){var k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),v=days[k]||0;
+    cells+='<i title="'+k+": "+v+'" style="'+(v?"background:var(--mark);opacity:"+(0.25+0.75*Math.sqrt(v/max)).toFixed(2):"")+'"></i>'}
+  var months=Object.keys(R.months);
+  card("streaks","plum",'<div class="eyebrow">Every day you showed up</div><h2>'+S.longest+'-day streak</h2><p class="lede soft">Longest run: '+esc(S.longest_from)+' to '+esc(S.longest_to)+'. Current streak: '+S.current+' days. Busiest day: '+fmt(R.busiest_day&&R.busiest_day.prompts)+' prompts on '+esc(R.busiest_day&&R.busiest_day.date)+'.</p><div class="heat">'+cells+'</div>'+cols(months.map(function(m){return R.months[m]}),months)+'<div class="axis">'+months.map(function(m){return"<span>"+monthLabel(m)+"</span>"}).join("")+'</div>')})();
+card("records","orange",'<div class="eyebrow">Records</div><h2>Personal bests</h2><div class="grid">'+[
+  [fmt(REC.burst_10min&&REC.burst_10min.prompts),"prompts in 10 minutes, your fastest burst"],
+  [fmt(REC.longest_prompt&&REC.longest_prompt.words),"words in your longest prompt"],
+  [A.available?A.longest_turn.minutes+" min":"–","longest run Claude did on one prompt"],
+  [A.available?A.leverage.prompt_words+" → "+A.leverage.tool_calls:"–","leverage: words typed → tool calls run"],
+  [(D.sessions&&D.sessions.longest?D.sessions.longest.prompts:"–"),"prompts in your longest session"],
+  [fmt(REC.top_commands&&REC.top_commands[0]?REC.top_commands[0][1]:null),"times you ran "+esc(REC.top_commands&&REC.top_commands[0]?REC.top_commands[0][0]:"a command")]
+].map(function(s){return '<div class="stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>'}).join("")+'</div>');
+if(TO.available){var top=TO.top_tools.slice(0,8);var models=Object.entries(TO.models).slice(0,4);
+card("claude","paper",'<div class="eyebrow">Claude\'s side</div><h2>'+fmt(TO.tool_calls)+' tool calls</h2><p class="lede soft">Claude wrote '+fmt(TO.words_back)+' words back, '+(TO.words_back_per_word_typed||"–")+' for every word you typed. '+fmt(TO.subagents)+' subagents launched, '+fmt(TO.skills)+' skills used.</p><div class="two"><div>'+bars(top)+'</div><div>'+bars(models.map(function(m){return[m[0].replace(/^claude-/,""),m[1]]}))+'</div></div>')}
+if(W.top_words&&W.top_words.length){card("words","pink",'<div class="eyebrow">Your words</div><h2>'+esc(W.top_words[0][0])+'</h2><p class="lede">Your most-typed word. Median prompt: '+W.median_words+' words.</p><div class="chips">'+W.top_words.slice(0,24).map(function(w){return'<span>'+esc(w[0])+'<small>'+fmt(w[1])+'</small></span>'}).join("")+'</div>'+(D.typos&&D.typos.top&&D.typos.top.length?'<p class="soft">Favourite typos: '+D.typos.top.slice(0,5).map(function(t){return'<b>'+esc(t[0])+'</b> ('+esc(t[1])+')'}).join(", ")+' · '+D.typos.per_1000_words+' per 1,000 words</p>':''))}
+
+/* ACT 2: MIRROR */
+var MIR=D.insights.filter(function(i){return i.layer!=="coach"});
+card("tone","black",'<div class="eyebrow">Act 2 · Mirror</div><h2>How you talk to it</h2>'+bars([["please",T.counts.please,pct(T.shares.please)],["thanks",T.counts.thanks,pct(T.shares.thanks)],["praise",T.counts.praise,pct(T.shares.praise)],["swearing",T.counts.swear,pct(T.shares.swear)],["corrections",Math.round((C.overall.rate||0)*C.overall.n),pct(C.overall.rate)]]));
+var colors=["lime","cobalt","pink","plum","orange","paper"];
+function insightCard(i,k){card("i-"+i.id,colors[k%colors.length],'<div class="eyebrow">'+esc({coach:"Coach · tested on your data",wrapped:"Wrapped",mirror:"Mirror"}[i.layer]||"")+'</div><div class="insight"><h2>'+esc(i.title)+'</h2><div class="big">'+esc(i.big)+'</div><p class="lede">'+esc(i.text)+'</p><div class="ref"><span><b>Compared with:</b> '+esc(i.baseline)+' <a href="'+esc(i.source.url)+'" rel="noreferrer">'+esc(i.source.name)+'</a></span><span class="caveat">'+esc(i.caveat)+'</span><span class="n">n = '+fmt(i.n)+'</span></div></div>')}
+MIR.forEach(insightCard);
+
+/* ACT 3: COACH */
+var CO=D.insights.filter(function(i){return i.layer==="coach"});
+var ch=C.by_previous_corrections;
+card("coach","plum",'<div class="eyebrow">Act 3 · Coach</div><h2>Where the time goes</h2><p class="lede soft">'+pct(C.overall.rate)+' of your prompts are some version of “that did not work”. Here is what makes that likelier, measured on your own history.</p>'+bars(["0","1","2+"].filter(function(k){return ch[k]}).map(function(k){return["after "+k+" failed fix"+(k==="1"?"":"es"),ch[k].rate,pct(ch[k].rate)]}),Math.max.apply(null,["0","1","2+"].filter(function(k){return ch[k]}).map(function(k){return ch[k].rate}))||1)+bars(Object.keys(C.by_time).map(function(k){return[k,C.by_time[k].rate,pct(C.by_time[k].rate)]}))+(CO.length?'':'<p>Not enough history yet for tested advice. Insights appear once each group has 40+ prompts.</p>'));
+CO.forEach(function(i,k){insightCard(i,k+2)});
+
+/* FINALE */
+card("persona","lime",'<div class="eyebrow">Your persona</div><h1>'+esc(P.name)+'</h1><p class="lede">'+esc(P.why)+' Runner-up: '+esc(P.runner_up||"")+'.</p><p class="soft">Picked from measured behaviour (hours, streaks, prompt length, questions, parallel sessions), never from guesses.</p>');
+card("share","black",'<div class="eyebrow">Share card · contains no prompt text</div><div class="share">'+SHARE+'</div>');
+card("method","paper",'<div class="eyebrow">Method</div><h2>How this was made</h2><ul class="method"><li>Read from <code>history.jsonl</code> and session transcripts in '+esc(D.meta.sources.join(", "))+', on this machine only.</li><li>Prompts are what you typed: no slash commands, no <code>!</code> shell lines. Replies are de-duplicated by message id.</li><li>Corrections are prompts with words like still, again, broken, wrong, not working. Word lists miss sarcasm and context.</li><li>Every insight needs 40+ prompts per group, a baseline, a source and a caveat. Below that, it is hidden.</li><li>Associations, not causes: harder bugs need more tries no matter when you work on them.</li></ul><p class="soft n">claude-wrapped '+esc(D.meta.version)+' · generated '+esc(D.meta.generated)+'</p>');
+
+var nav=el("nav","dots");cards.forEach(function(id){var a=el("a");a.href="#"+id;a.title=id;nav.appendChild(a)});document.body.appendChild(nav);
+var only=/[#&]only=([\w-]+)/.exec(location.hash);
+if(only){document.body.classList.add("only");document.querySelectorAll(".card").forEach(function(c){if(c.id!==only[1])c.remove()})}
+})();
+</script>
+</body>
+</html>

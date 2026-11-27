@@ -29,25 +29,20 @@ A local tool that reads your AI coding agent history and turns it into an honest
 
 cc-wrapped (levifig), claude-wrapped and claude-code-wrapped (PyPI), Year in Code (ccusage), CC Wrapped (Yurukusa), AI-Wrapped (MIT Media Lab research tool). They mostly show tokens, streaks and models. The gap: honest coaching, insights tested on the user's own data, and research context.
 
-## Usage (engine v0.1)
+## Usage (v0.2)
 
-```
-PYTHONPATH=src python3 -m claude_wrapped scan       # find config dirs and count prompts, sessions, replies
-PYTHONPATH=src python3 -m claude_wrapped analyse    # write aggregates to out/aggregates.json
-PYTHONPATH=src python3 -m unittest discover -s tests -t .
-```
+See README.md. Short version: `claude-wrapped --open` builds `out/wrapped.html` and a share card;
+`claude-wrapped demo` builds the same report for a synthetic user (used for the README screenshots).
 
-Layout: `readers/` (sources, history, transcripts) build a `Dataset` (`model.py`); `metrics/` holds one module per
-family (volume, rhythm, streaks, words, tone, corrections, sessions, tools), all run by `metrics.analyse`.
-Tests use a synthetic config dir (`tests/fixtures.py`), never real history.
-
-Decisions: prompt counts are typed prompts only (no slash commands or `!` shell lines); streaks count any use;
-replies are de-duplicated by message id and prompts by uuid across resumed transcripts.
+Layout: `readers/` build a `Dataset` (`model.py`); `metrics/` holds 14 families; `insights.py` turns aggregates into
+insights with a minimum sample, baseline, source and caveat; `render.py` fills `templates/report.html`; `share.py`
+draws the share card; `demo.py` generates the synthetic user. Tests never touch real history.
 
 ## Next steps (mandatory, in order)
 
-Status 2026-11-27: steps 1-3 started. CLI, readers and 8 metric families done with tests; more families
-(typos, curiosity, pronouns, reading time, turn duration, juggling) still to port from the prototype.
+Status 2026-11-27: steps 1-7 done in v0.2 (engine, readers, 14 metric families, insight rules, renderer, privacy
+pass with `--redact`, SVG share card). Not ported from the prototype yet: reading time, language mix, fluency
+fingerprint, context-size proxy, per-project mood.
 
 
 1. **Engine skeleton**: one CLI (`claude-wrapped`) with `scan → analyse → render` stages; Python stdlib only, so it runs with `uvx`/`pipx`.

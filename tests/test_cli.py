@@ -15,14 +15,21 @@ class CliTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             cfg = make_config(Path(tmp))
             out = Path(tmp) / "agg.json"
+            html = Path(tmp) / "r.html"
             buf = StringIO()
             with redirect_stdout(buf):
                 self.assertEqual(main(["scan", "--dir", str(cfg), "--jobs", "1"]), 0)
                 self.assertEqual(main(["analyse", "--dir", str(cfg), "--jobs", "1", "-o", str(out)]), 0)
+                self.assertEqual(main(["render", "--from", str(out), "-o", str(html), "--redact"]), 0)
             self.assertIn("6 prompts, 1 sessions, 3 replies", buf.getvalue())
             self.assertEqual(json.loads(out.read_text())["volume"]["prompts"], 6)
-            with redirect_stderr(StringIO()):
-                self.assertEqual(main(["render", "--dir", str(cfg)]), 2)
+            self.assertIn("Claude Wrapped", html.read_text())
+
+    def test_no_history(self):
+        with tempfile.TemporaryDirectory() as tmp, redirect_stderr(StringIO()), redirect_stdout(StringIO()):
+            empty = Path(tmp) / ".claude"
+            empty.mkdir()
+            self.assertEqual(main(["render", "--dir", str(empty)]), 1)
 
 
 if __name__ == "__main__":
