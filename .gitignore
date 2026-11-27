@@ -1,0 +1,24 @@
+# Personal data never goes in git: prototypes hold one real user's stats and prompt snippets.
+prototype/
+private/
+reports/
+out/
+data/
+.store/
+
+# Any copied or exported history
+*.jsonl
+history*.json
+prompts*.json
+
+# Generated reports
+*-wrapped.html
+wrapped-*.html
+
+# Tooling
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.DS_Store
+.env
