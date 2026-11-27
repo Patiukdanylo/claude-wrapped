@@ -16,7 +16,7 @@ def analyse(ds: Dataset) -> dict:
                           "sources": ds.sources, "prompt_text_included": False}}
     for name, fn in FAMILIES.items():
         out[name] = fn(ds)
-    from ..insights import build, persona
+    from ..insights import MIN_PROMPTS, build, persona
     out["insights"] = build(out)
-    out["persona"] = persona(out) if out["volume"]["prompts"] else None
+    out["persona"] = persona(out) if out["volume"]["prompts"] >= MIN_PROMPTS else None  # too little to type you
     return out

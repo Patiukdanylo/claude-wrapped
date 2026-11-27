@@ -29,6 +29,8 @@ class ReportTest(unittest.TestCase):
 
     def test_small_history_hides_insights(self):
         self.assertEqual(build(self.res), [])  # 6 prompts: nothing is guessed
+        self.assertIsNone(self.res["persona"])  # and no persona either
+        self.assertIn("Claude Wrapped", share_card(self.res))
 
     def test_html_is_self_contained_and_has_no_prompt_text(self):
         html = render_html(self.res)
