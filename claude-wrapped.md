@@ -41,8 +41,8 @@ draws the share card; `demo.py` generates the synthetic user. Tests never touch 
 ## Next steps (mandatory, in order)
 
 Status 2026-11-27: steps 1-7 done in v0.2 (engine, readers, 15 metric families, insight rules, renderer, privacy
-pass with `--redact`, SVG share card). Not ported from the prototype yet: AI Fluency
-fingerprint, silent fixes, agreement phrases, emotional temperature by hour.
+pass with `--redact`, SVG share card). Since then: AI Fluency
+fingerprint (16 families), silent fixes, agreement phrases, emotional temperature by hour, `--year` / `--since`.
 
 
 1. **Engine skeleton**: one CLI (`claude-wrapped`) with `scan → analyse → render` stages; Python stdlib only, so it runs with `uvx`/`pipx`.

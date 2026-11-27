@@ -93,6 +93,7 @@ claude-wrapped                       # same as `render`
 claude-wrapped render --open         # read history, write out/wrapped.html and the share card
 claude-wrapped render --redact       # leave out top words, typos, project and command names
 claude-wrapped render --dir ~/.claude-work   # pick config dirs (repeatable)
+claude-wrapped --year 2026           # wrap one calendar year (or --since 2026-06-01)
 claude-wrapped analyse -o stats.json # aggregates only, as JSON
 claude-wrapped render --from stats.json      # render from saved aggregates
 claude-wrapped scan                  # what history was found

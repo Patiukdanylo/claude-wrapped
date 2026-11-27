@@ -7,11 +7,12 @@ import sys
 import tempfile
 import time
 import webbrowser
+from datetime import datetime
 from pathlib import Path
 
 from . import __version__
 from .metrics import analyse
-from .readers import find_config_dirs, load
+from .readers import find_config_dirs, load, window
 
 
 COMMANDS = ("scan", "analyse", "analyze", "render", "demo")
@@ -29,6 +30,8 @@ def _args(argv):
         if name != "demo":
             p.add_argument("--dir", action="append", default=[], help="Claude config dir (repeatable); default: auto-detect")
             p.add_argument("--jobs", type=int, default=0, help="worker processes for transcripts (0 = auto, 1 = off)")
+            p.add_argument("--year", type=int, help="only this calendar year, e.g. 2026")
+            p.add_argument("--since", type=datetime.fromisoformat, help="only from this date on (YYYY-MM-DD)")
         if name == "analyse":
             p.add_argument("-o", "--out", default="out/aggregates.json", help="where to write the JSON")
         if name in ("render", "demo"):
@@ -75,6 +78,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     t0 = time.perf_counter()
     ds = load(dirs, jobs=a.jobs)
+    if a.year or a.since:
+        start = datetime(a.year, 1, 1) if a.year else a.since
+        ds = window(ds, start, datetime(a.year + 1, 1, 1) if a.year else None)
     took = time.perf_counter() - t0
     if a.cmd == "scan":
         for d in dirs:
