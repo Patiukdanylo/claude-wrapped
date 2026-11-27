@@ -23,7 +23,7 @@ def _fingerprint(hours: list[int], cx: float, cy: float, r0: float, r1: float) -
 
 def share_card(agg: dict) -> str:
     v, r, s = agg["volume"], agg["rhythm"], agg["streaks"]
-    persona = (agg.get("persona") or {}).get("name") or "Claude Wrapped"
+    persona = (agg.get("persona") or {}).get("name") or "Just getting started"
     top = next((i for i in agg.get("insights", []) if i["layer"] == "coach"), None)
     stats = [(f"{v['prompts']:,}", "prompts"), (f"{v['active_days']:,}", "active days"),
              (f"{s['longest']}", "day streak"), (f"{r['peak_hour']:02d}:00" if r["peak_hour"] is not None else "–", "peak hour")]
