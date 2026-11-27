@@ -29,8 +29,12 @@ def read_history(path: Path, source: str) -> Iterator[Prompt]:
             if (ts, raw) in seen:  # exact duplicate line
                 continue
             seen.add((ts, raw))
+            try:
+                when = datetime.fromtimestamp(ts / 1000)
+            except (ValueError, OverflowError, OSError):  # timestamp outside what datetime can hold
+                continue
             yield Prompt(
-                when=datetime.fromtimestamp(ts / 1000),
+                when=when,
                 text=clean(raw),
                 kind=kind_of(raw),
                 images=count_images(raw),
