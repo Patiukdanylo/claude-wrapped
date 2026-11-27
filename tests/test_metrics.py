@@ -53,6 +53,36 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(c["by_previous_corrections"]["0"], {"n": 5, "rate": 0.2})
         self.assertEqual(c["by_previous_corrections"]["1"], {"n": 1, "rate": 1.0})
         self.assertEqual(set(c["by_time"]), {"morning", "evening", "night"})
+        self.assertEqual(c["reprompts"]["n"], 4)  # 3 pairs in s1, 1 pair in s2 (texts differ)
+        self.assertEqual(c["run_endings"], {"session ended": 1})  # s1 ends on "still not working"
+
+    def test_context_and_scripts(self):
+        self.assertEqual(self.res["context"]["by_context"], {"<40k": {"n": 1, "rate": 1.0}})  # "still broken" after a 1k reply
+        from claude_wrapped.text import script_of
+        self.assertEqual(script_of("зроби кнопку синьою"), "Cyrillic")
+        self.assertIsNone(script_of("make the button blue"))
+
+    def test_pronouns_lone_i(self):
+        from datetime import datetime
+        from claude_wrapped.metrics import pronouns
+        from claude_wrapped.model import Dataset, Prompt
+        ds = Dataset([Prompt(datetime(2026, 4, 1), "i think i, we and you", "prompt", 0, 0, "", "s", "t")], [], ["t"], datetime(2026, 4, 2))
+        self.assertEqual(pronouns.compute(ds)["per_100_words"], {"i": 33.33, "we": 16.67, "you": 16.67})
+
+    def test_fluency_proxies(self):
+        from claude_wrapped.metrics.fluency import RX
+        self.assertTrue(RX["questions reasoning"].search("are you sure that is the bug?"))
+        self.assertTrue(RX["consults on approach"].search("what do you think, should we use redis"))
+        self.assertFalse(RX["checks facts"].search("make the button blue"))
+        self.assertEqual(self.res["fluency"]["sessions"], 1)  # s1 has 4 typed prompts, s2 only 2
+
+    def test_reprompt_rule(self):
+        from datetime import datetime
+        from claude_wrapped.metrics.corrections import is_reprompt
+        from claude_wrapped.model import Prompt
+        mk = lambda t: Prompt(datetime(2026, 4, 1), t, "prompt", 0, 0, "", "s", "t")
+        self.assertTrue(is_reprompt(mk("add a dark mode toggle"), mk("add a dark mode toggle please")))
+        self.assertFalse(is_reprompt(mk("add a dark mode toggle"), mk("now write the tests for login")))
 
     def test_sessions_and_tools(self):
         s, t = self.res["sessions"], self.res["tools"]

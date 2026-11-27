@@ -30,6 +30,7 @@ class TurnPrompt:
     when: datetime
     words: int
     images: int
+    fix: bool = False  # reads as a correction ("still broken"); the text itself is not kept
 
 
 @dataclass
@@ -42,6 +43,7 @@ class Reply:
     words: int = 0
     output_tokens: int = 0
     context_tokens: int = 0
+    agrees: bool = False  # said "you're right" or similar; the reply text is not kept
 
 
 @dataclass

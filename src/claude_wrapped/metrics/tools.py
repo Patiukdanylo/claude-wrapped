@@ -22,4 +22,5 @@ def compute(ds: Dataset) -> dict:
         "words_back": words_back,
         "words_back_per_word_typed": round(words_back / typed_words, 1) if typed_words else None,
         "output_tokens": sum(r.output_tokens for r in R),
+        "you_are_right": sum(r.agrees for r in R),
     }
