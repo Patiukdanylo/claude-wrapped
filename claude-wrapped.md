@@ -29,7 +29,26 @@ A local tool that reads your AI coding agent history and turns it into an honest
 
 cc-wrapped (levifig), claude-wrapped and claude-code-wrapped (PyPI), Year in Code (ccusage), CC Wrapped (Yurukusa), AI-Wrapped (MIT Media Lab research tool). They mostly show tokens, streaks and models. The gap: honest coaching, insights tested on the user's own data, and research context.
 
+## Usage (engine v0.1)
+
+```
+PYTHONPATH=src python3 -m claude_wrapped scan       # find config dirs and count prompts, sessions, replies
+PYTHONPATH=src python3 -m claude_wrapped analyse    # write aggregates to out/aggregates.json
+PYTHONPATH=src python3 -m unittest discover -s tests -t .
+```
+
+Layout: `readers/` (sources, history, transcripts) build a `Dataset` (`model.py`); `metrics/` holds one module per
+family (volume, rhythm, streaks, words, tone, corrections, sessions, tools), all run by `metrics.analyse`.
+Tests use a synthetic config dir (`tests/fixtures.py`), never real history.
+
+Decisions: prompt counts are typed prompts only (no slash commands or `!` shell lines); streaks count any use;
+replies are de-duplicated by message id and prompts by uuid across resumed transcripts.
+
 ## Next steps (mandatory, in order)
+
+Status 2026-11-27: steps 1-3 started. CLI, readers and 8 metric families done with tests; more families
+(typos, curiosity, pronouns, reading time, turn duration, juggling) still to port from the prototype.
+
 
 1. **Engine skeleton**: one CLI (`claude-wrapped`) with `scan → analyse → render` stages; Python stdlib only, so it runs with `uvx`/`pipx`.
 2. **Readers**: Claude Code history + transcripts, multi config dir, dedupe assistant usage by message id, strip `[Image]`/`[Pasted text]` placeholders, second-level timestamps from transcripts.
