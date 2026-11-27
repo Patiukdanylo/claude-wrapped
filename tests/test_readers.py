@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -6,6 +7,21 @@ from claude_wrapped.readers import find_config_dirs, load
 from claude_wrapped.text import clean, is_typed, kind_of
 
 from .fixtures import NOW, make_config
+
+
+# Readers must skip bad lines, never crash: real history gets truncated, hand-edited and mixed across versions.
+JUNK = ["{not json", "", "null", "[]", '"a string"', '{"display": 5, "timestamp": "abc"}',
+        '{"display": "x", "timestamp": null}', '{"display": "far future", "timestamp": 99999999999999999}',
+        '{"display": "nan", "timestamp": 1e400}', '{"display": "lone surrogate \\ud800", "timestamp": 1764000000000}']
+BAD_TRANSCRIPT = [
+    "garbage",
+    json.dumps({"type": "assistant", "timestamp": "bad", "message": {"content": "str not list"}}),
+    json.dumps({"type": "assistant", "sessionId": "s", "timestamp": "2026-11-20T10:00:05Z",
+                "message": {"content": [{"type": "tool_use", "name": None}, {"type": "text", "text": None}],
+                            "usage": {"input_tokens": "x"}}}),
+    json.dumps({"type": "user", "sessionId": "s", "timestamp": "2026-11-20T10:01:00Z",
+                "message": {"content": [{"type": "tool_result", "content": [1, 2]}]}}),
+]
 
 
 class TextTest(unittest.TestCase):
@@ -63,6 +79,21 @@ class ReaderTest(unittest.TestCase):
         (home / ".claude-other" / "history.jsonl").write_text("")
         names = [d.name for d in find_config_dirs(home)]
         self.assertEqual(names, [".claude", ".claude-other"])
+
+
+class JunkTest(unittest.TestCase):
+    def test_junk_lines_are_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / ".claude"
+            (root / "projects" / "-x").mkdir(parents=True)
+            good = [json.dumps({"display": f"prompt {i}", "timestamp": 1764000000000 + i * 60000}) for i in range(5)]
+            (root / "history.jsonl").write_text("\n".join(good[:2] + JUNK + good[2:]), encoding="utf-8")
+            (root / "projects" / "-x" / "s.jsonl").write_text("\n".join(BAD_TRANSCRIPT), encoding="utf-8")
+            (root / "projects" / "-x" / "empty.jsonl").write_text("", encoding="utf-8")
+            ds = load([root], jobs=1)
+            texts = {p.text for p in ds.typed}
+            self.assertTrue({f"prompt {i}" for i in range(5)} <= texts)
+            self.assertNotIn("far future", texts)
 
 
 if __name__ == "__main__":
