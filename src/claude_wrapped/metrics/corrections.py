@@ -7,6 +7,7 @@ import re
 from collections import defaultdict
 
 from ..model import Dataset, Prompt
+from ..text import tokens
 from .common import rate
 
 CORRECTION = re.compile(r"\b(still|again|doesn'?t|didn'?t|not working|wrong|broken|i said|i told you|not what)\b", re.I)
@@ -19,6 +20,14 @@ def is_correction(p: Prompt) -> bool:
     return bool(CORRECTION.search(p.text))
 
 
+def is_reprompt(a: Prompt, b: Prompt) -> bool:
+    """b repeats a: 3+ words and at least 80% word overlap (Jaccard). Google counts these as a struggle signal."""
+    ta, tb = set(tokens(a.text)), set(tokens(b.text))
+    if len(ta) < 3 or len(tb) < 3:
+        return False
+    return len(ta & tb) / len(ta | tb) >= 0.8
+
+
 def _label(table, v):
     return next(name for name, lo, hi in table if lo <= v <= hi)
 
@@ -29,9 +38,12 @@ def compute(ds: Dataset) -> dict:
         if p.text:
             sessions[p.session or f"_{p.when.date()}"].append(p)
     flags, band, depth, length, chain = [], defaultdict(list), defaultdict(list), defaultdict(list), defaultdict(list)
+    repeats: list[bool] = []
     for ps in sessions.values():
         prev = 0
-        for i, p in enumerate(sorted(ps, key=lambda p: p.when), start=1):
+        ps = sorted(ps, key=lambda p: p.when)
+        repeats.extend(is_reprompt(a, b) for a, b in zip(ps, ps[1:]))
+        for i, p in enumerate(ps, start=1):
             c = is_correction(p)
             flags.append(c)
             band[_label(BANDS, p.when.hour)].append(c)
@@ -46,4 +58,5 @@ def compute(ds: Dataset) -> dict:
         "by_depth": order(DEPTHS, depth),
         "by_length": order(LENGTHS, length),
         "by_previous_corrections": {k: rate(chain[k]) for k in ("0", "1", "2+") if k in chain},
+        "reprompts": rate(repeats),
     }

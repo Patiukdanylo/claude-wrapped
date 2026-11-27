@@ -145,6 +145,10 @@ card("share","black",'<div class="eyebrow">Share card · contains no prompt text
 card("method","paper",'<div class="eyebrow">Method</div><h2>How this was made</h2><ul class="method"><li>Read from <code>history.jsonl</code> and session transcripts in '+esc(D.meta.sources.join(", "))+', on this machine only.</li><li>Prompts are what you typed: no slash commands, no <code>!</code> shell lines. Replies are de-duplicated by message id.</li><li>Corrections are prompts with words like still, again, broken, wrong, not working. Word lists miss sarcasm and context.</li><li>Every insight needs 40+ prompts per group, a baseline, a source and a caveat. Below that, it is hidden.</li><li>Associations, not causes: harder bugs need more tries no matter when you work on them.</li></ul><p class="soft n">claude-wrapped '+esc(D.meta.version)+' · generated '+esc(D.meta.generated)+'</p>');
 
 var nav=el("nav","dots");cards.forEach(function(id){var a=el("a");a.href="#"+id;a.title=id;nav.appendChild(a)});document.body.appendChild(nav);
+/* story mode: arrow keys, space, j/k move one card */
+document.addEventListener("keydown",function(e){if(e.metaKey||e.ctrlKey||e.altKey)return;var step={"ArrowDown":1,"ArrowRight":1,"j":1," ":e.shiftKey?-1:1,"ArrowUp":-1,"ArrowLeft":-1,"k":-1}[e.key];if(!step)return;
+  var secs=[].slice.call(document.querySelectorAll(".card")),y=window.scrollY+4,cur=0;secs.forEach(function(c,i){if(c.offsetTop<=y)cur=i});
+  var next=secs[Math.max(0,Math.min(secs.length-1,cur+step))];if(next){e.preventDefault();next.scrollIntoView({behavior:"smooth"})}});
 var only=/[#&]only=([\w-]+)/.exec(location.hash);
 if(only){document.body.classList.add("only");document.querySelectorAll(".card").forEach(function(c){if(c.id!==only[1])c.remove()})}
 })();

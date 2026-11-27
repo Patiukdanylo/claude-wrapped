@@ -53,6 +53,15 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(c["by_previous_corrections"]["0"], {"n": 5, "rate": 0.2})
         self.assertEqual(c["by_previous_corrections"]["1"], {"n": 1, "rate": 1.0})
         self.assertEqual(set(c["by_time"]), {"morning", "evening", "night"})
+        self.assertEqual(c["reprompts"]["n"], 4)  # 3 pairs in s1, 1 pair in s2 (texts differ)
+
+    def test_reprompt_rule(self):
+        from datetime import datetime
+        from claude_wrapped.metrics.corrections import is_reprompt
+        from claude_wrapped.model import Prompt
+        mk = lambda t: Prompt(datetime(2026, 4, 1), t, "prompt", 0, 0, "", "s", "t")
+        self.assertTrue(is_reprompt(mk("add a dark mode toggle"), mk("add a dark mode toggle please")))
+        self.assertFalse(is_reprompt(mk("add a dark mode toggle"), mk("now write the tests for login")))
 
     def test_sessions_and_tools(self):
         s, t = self.res["sessions"], self.res["tools"]

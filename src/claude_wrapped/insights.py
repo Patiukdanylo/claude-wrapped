@@ -12,6 +12,7 @@ SRC = {
     "skills": ("Anthropic, AI assistance and coding skill formation (2026)", "https://www.anthropic.com/research/AI-assistance-coding-skills"),
     "autonomy": ("Anthropic, Measuring AI agent autonomy in practice (2026)", "https://www.anthropic.com/research/measuring-agent-autonomy"),
     "google": ("Nam et al., Implicit sentiment in developer prompts (2025)", "https://arxiv.org/abs/2509.18361"),
+    "gcode": ("Google, Prompting LLMs for code editing: struggles and remedies (2025)", "https://arxiv.org/abs/2504.20196"),
     "yao": ("Yao, I audited 1,000 prompts", "https://dev.to/chrishohoho/i-audited-1000-prompts-i-sent-to-ai-coding-tools-heres-what-i-found-4bp9"),
     "aiwrapped": ("Fang et al., AI-Wrapped (MIT Media Lab, 2026)", "https://arxiv.org/abs/2602.18415"),
     "pennebaker": ("Pennebaker, The secret language code", "https://www.scientificamerican.com/article/the-secret-language-code/"),
@@ -99,6 +100,13 @@ def build(agg: dict) -> list[dict]:
                         f"Your median prompt is {med:g} words; {_pct(w['short_share'])} are three words or fewer.",
                         "Median ChatGPT message: 15 words. A self-audit found 50-70% of coding turns carried almost no information.",
                         "semrush", "Short is fine when the context is already there.", n))
+
+    rp = c.get("reprompts")
+    if rp and rp["n"] >= MIN_PROMPTS and rp["rate"] is not None:
+        out.append(_ins("reprompt", "mirror", "Say it again", _pct(rp["rate"]),
+                        f"{_pct(rp['rate'])} of your follow-ups repeat the prompt before almost word for word.",
+                        "About 7% of in-IDE edit requests at Google were near-identical re-prompts, a sign of struggle.", "gcode",
+                        "Some repeats are deliberate retries after a reset, which is the right move.", rp["n"]))
 
     cu = agg.get("curiosity", {})
     if cu.get("n", 0) >= MIN_PROMPTS:

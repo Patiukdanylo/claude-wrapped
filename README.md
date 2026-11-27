@@ -53,6 +53,10 @@ fixes, by time of day, deep into a session and after switching projects.
 
 It ends with a **persona** picked from measured behaviour and a **share card** that contains numbers only.
 
+On a phone it reads as a story: one card per screen. On a laptop, use the arrow keys or space to move between cards.
+
+<p><img src="docs/img/mobile.png" alt="Three cards on a phone-sized screen"></p>
+
 <p><img src="docs/img/share-card.png" width="320" alt="Share card: persona, hour fingerprint and four stats"></p>
 
 ## Honest by design
