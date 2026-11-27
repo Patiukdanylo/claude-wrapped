@@ -39,6 +39,8 @@ h2{font-size:clamp(40px,7vw,88px)}
 .bar i{display:block;height:14px;background:var(--track);border-radius:2px;overflow:hidden}
 .bar i u{display:block;height:100%;background:var(--mark);border-radius:2px}
 #fluency .bar i u{background:var(--cobalt)}
+#fluency .bar{grid-template-columns:minmax(90px,170px) 1fr 104px}
+@media (max-width:760px){#fluency .bar{grid-template-columns:90px 1fr 92px}}
 .bar em{font-style:normal;font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
 .cols{display:flex;align-items:flex-end;gap:4px;height:150px}
 .cols div{flex:1;background:var(--mark);border-radius:2px 2px 0 0;min-height:2px}
@@ -103,9 +105,10 @@ function fingerprint(hours,size,stroke,fill){
 
 var span=V.first_day?(new Date(V.first_day+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+" – "+new Date(D.meta.generated).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})):"";
 var P=D.persona||{name:"",why:""};
+var spanTitle=V.span_days>=330?"Your year":V.span_days>=60?"Your "+Math.round(V.span_days/30.4)+" months":"Your "+Math.max(1,Math.round(V.span_days/7))+" week"+(V.span_days>=11?"s":"");
 
 /* ACT 1: WRAPPED */
-card("hero","black",'<div class="two"><div style="display:grid;gap:20px"><div class="eyebrow">Claude Wrapped · '+esc(span)+'</div><h1>Your year<br>with Claude</h1><p class="lede soft">'+fmt(V.prompts)+' prompts, read on your own machine. Nothing left it.</p></div><div class="clock" style="color:var(--paper)">'+fingerprint(R.hours,420,"#c8f53c","#ff5ca8")+'</div></div>');
+card("hero","black",'<div class="two"><div style="display:grid;gap:20px"><div class="eyebrow">Claude Wrapped · '+esc(span)+'</div><h1>'+esc(spanTitle)+'<br>with Claude</h1><p class="lede soft">'+fmt(V.prompts)+' prompts, read on your own machine. Nothing left it.</p></div><div class="clock" style="color:var(--paper)">'+fingerprint(R.hours,420,"#c8f53c","#ff5ca8")+'</div></div>');
 card("volume","lime",'<div class="eyebrow">Act 1 · Wrapped</div><div class="mega">'+fmt(V.prompts)+'</div><p class="lede">prompts typed into Claude Code over '+fmt(V.active_days)+' active days. That is '+fmt(V.per_active_day)+' a day when you showed up.</p><div class="grid">'+[["words typed",V.words],["sessions",V.sessions],["projects",V.projects],["screenshots",V.images],["slash commands",V.commands],["lines pasted",V.pasted_lines]].map(function(s){return '<div class="stat"><b>'+fmt(s[1])+'</b><span>'+s[0]+'</span></div>'}).join("")+'</div>');
 var hourRows=R.hours;
 card("rhythm","cobalt",'<div class="eyebrow">When you work</div><h2>Peak hour '+(R.peak_hour<10?"0":"")+R.peak_hour+':00</h2>'+cols(hourRows,hourRows.map(function(_,h){return h+":00"}))+'<div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div><div class="two"><div>'+bars(R.weekdays.map(function(v,i){return[DAYS[i],v]}))+'</div><div class="grid"><div class="stat"><b>'+fmt(R.after_midnight)+'</b><span>prompts between midnight and 5</span></div><div class="stat"><b>'+pct(R.weekend_share)+'</b><span>on weekends</span></div></div></div>');
@@ -152,7 +155,7 @@ var nav=el("nav","dots");cards.forEach(function(id){var a=el("a");a.href="#"+id;
 /* story mode: arrow keys, space, j/k move one card */
 document.addEventListener("keydown",function(e){if(e.metaKey||e.ctrlKey||e.altKey)return;var step={"ArrowDown":1,"ArrowRight":1,"j":1," ":e.shiftKey?-1:1,"ArrowUp":-1,"ArrowLeft":-1,"k":-1}[e.key];if(!step)return;
   var secs=[].slice.call(document.querySelectorAll(".card")),y=window.scrollY+4,cur=0;secs.forEach(function(c,i){if(c.offsetTop<=y)cur=i});
-  var next=secs[Math.max(0,Math.min(secs.length-1,cur+step))];if(next){e.preventDefault();next.scrollIntoView({behavior:"smooth"})}});
+  var next=secs[Math.max(0,Math.min(secs.length-1,cur+step))];if(next){e.preventDefault();next.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}});
 var only=/[#&]only=([\w-]+)/.exec(location.hash);
 if(only){document.body.classList.add("only");document.querySelectorAll(".card").forEach(function(c){if(c.id!==only[1])c.remove()})}
 })();
