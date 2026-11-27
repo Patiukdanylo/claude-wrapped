@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 
 from ..model import Reply, Session, TurnPrompt
-from ..text import clean, is_typed
+from ..text import clean, is_fix, is_typed
 
 SKIP = tuple(f'"type":"{t}' for t in ("file-history-snapshot", "attachment", "summary", "queue-operation",
                                        "last-prompt", "ai-title", "api-request", "tools-used", "data-flow"))
@@ -99,7 +99,8 @@ def read_session(path: Path, source: str) -> Session | None:
                 continue
             if r.get("isMeta") or r.get("isCompactSummary") or not is_typed(text, imgs):
                 continue
-            s.prompts.append(TurnPrompt(str(r.get("uuid") or f"{path.name}:{n}"), when, len(clean(text).split()), imgs))
+            ct = clean(text)
+            s.prompts.append(TurnPrompt(str(r.get("uuid") or f"{path.name}:{n}"), when, len(ct.split()), imgs, is_fix(ct)))
     s.id = s.id or path.stem
     s.replies = list(replies.values())
     s.modes = dict(modes)

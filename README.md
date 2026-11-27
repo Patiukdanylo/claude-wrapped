@@ -40,11 +40,11 @@ longest autonomous run, and Claude's side (tool calls, models, words written bac
 <img src="docs/img/claude.png" width="49%" alt="Claude's side: tool calls and model split">
 </p>
 
-**2. Mirror**: how you talk to your agent. Politeness, mood ratio, prompt length, curiosity (learning vs
-delegating), I vs we, interrupts, typos, each next to a published baseline.
+**2. Mirror**: how you talk to your agent. Politeness, mood ratio, prompt length, re-prompts, reading speed,
+curiosity (learning vs delegating), I vs we, interrupts, typos and languages, each next to a published baseline.
 
 **3. Coach**: advice that is tested on your history. How your correction rate ("still broken") changes after failed
-fixes, by time of day, deep into a session and after switching projects.
+fixes, by time of day, deep into a session, by context size, per project and after switching projects.
 
 <p>
 <img src="docs/img/i-chain.png" width="49%" alt="Insight card: two strikes then reset">
@@ -94,7 +94,8 @@ claude-wrapped demo --open           # a synthetic user, for a first look
 
 - **volume, rhythm, streaks, records**: how much, when, and personal bests
 - **words, tone, typos, curiosity, pronouns**: how you write
-- **corrections**: the core metric, split by failed-fix chain, time, session depth and prompt length
+- **corrections**: the core metric, split by failed-fix chain, time, session depth, prompt length and project
+- **context**: correction rate by context size, and reading speed between turns
 - **juggling**: switching projects within 10 minutes, and parallel sessions
 - **sessions, autonomy, tools**: turn length, tool calls per turn, interrupts, permission modes, models
 

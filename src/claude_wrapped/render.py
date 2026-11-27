@@ -8,7 +8,7 @@ from .share import share_card
 
 # Fields that hold your own words (single words, never whole prompts). --redact drops them.
 WORDY = (("words", "top_words"), ("words", "one_word_prompts"), ("typos", "top"), ("juggling", "top_projects"),
-         ("records", "top_commands"))
+         ("records", "top_commands"), ("corrections", "by_project"))
 
 
 def redact(agg: dict) -> dict:

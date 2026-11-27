@@ -55,6 +55,12 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(set(c["by_time"]), {"morning", "evening", "night"})
         self.assertEqual(c["reprompts"]["n"], 4)  # 3 pairs in s1, 1 pair in s2 (texts differ)
 
+    def test_context_and_scripts(self):
+        self.assertEqual(self.res["context"]["by_context"], {"<40k": {"n": 1, "rate": 1.0}})  # "still broken" after a 1k reply
+        from claude_wrapped.text import script_of
+        self.assertEqual(script_of("зроби кнопку синьою"), "Cyrillic")
+        self.assertIsNone(script_of("make the button blue"))
+
     def test_reprompt_rule(self):
         from datetime import datetime
         from claude_wrapped.metrics.corrections import is_reprompt

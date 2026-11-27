@@ -3,7 +3,7 @@ from collections import Counter
 from statistics import median
 
 from ..model import Dataset
-from ..text import tokens
+from ..text import script_of, tokens
 from .common import share
 
 STOP = frozenset("""the and it to can of is that for in this on so be we what me you with like make all its will more
@@ -18,7 +18,10 @@ def compute(ds: Dataset) -> dict:
     lengths = [p.words for p in T]
     one_word = Counter(p.text.lower().strip(".!?") for p in T if p.words == 1)
     top = Counter(w for p in T for w in tokens(p.text) if len(w) >= 3 and w not in STOP)
+    scripts = Counter(sc for p in T if (sc := script_of(p.text)))
     return {
+        "scripts": dict(scripts.most_common()),
+        "non_latin_share": share(sum(scripts.values()), len(T)),
         "median_words": median(lengths) if lengths else None,
         "mean_words": round(sum(lengths) / len(lengths), 1) if lengths else None,
         "longest_words": max(lengths, default=0),

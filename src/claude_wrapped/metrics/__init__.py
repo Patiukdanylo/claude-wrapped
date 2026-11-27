@@ -3,12 +3,12 @@ from __future__ import annotations
 
 from .. import __version__
 from ..model import Dataset
-from . import (autonomy, corrections, curiosity, juggling, pronouns, records, rhythm, sessions, streaks, tone,
+from . import (autonomy, context, corrections, curiosity, juggling, pronouns, records, rhythm, sessions, streaks, tone,
                tools, typos, volume, words)
 
 FAMILIES = {m.__name__.rsplit(".", 1)[-1]: m.compute
             for m in (volume, rhythm, streaks, records, words, tone, typos, curiosity, pronouns, corrections,
-                      juggling, sessions, autonomy, tools)}
+                      juggling, sessions, autonomy, context, tools)}
 
 
 def analyse(ds: Dataset) -> dict:

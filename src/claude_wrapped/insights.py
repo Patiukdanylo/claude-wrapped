@@ -13,6 +13,7 @@ SRC = {
     "autonomy": ("Anthropic, Measuring AI agent autonomy in practice (2026)", "https://www.anthropic.com/research/measuring-agent-autonomy"),
     "google": ("Nam et al., Implicit sentiment in developer prompts (2025)", "https://arxiv.org/abs/2509.18361"),
     "gcode": ("Google, Prompting LLMs for code editing: struggles and remedies (2025)", "https://arxiv.org/abs/2504.20196"),
+    "brysbaert": ("Brysbaert, How many words do we read per minute? (2019)", "https://www.bps.org.uk/research-digest/most-comprehensive-review-date-finds-average-persons-reading-speed-slower"),
     "yao": ("Yao, I audited 1,000 prompts", "https://dev.to/chrishohoho/i-audited-1000-prompts-i-sent-to-ai-coding-tools-heres-what-i-found-4bp9"),
     "aiwrapped": ("Fang et al., AI-Wrapped (MIT Media Lab, 2026)", "https://arxiv.org/abs/2602.18415"),
     "pennebaker": ("Pennebaker, The secret language code", "https://www.scientificamerican.com/article/the-secret-language-code/"),
@@ -72,6 +73,17 @@ def build(agg: dict) -> list[dict]:
                         "Model quality drops as context grows, even on simple tasks.", "chroma",
                         "Long sessions are often the hard ones.", bd["1-5"]["n"]))
 
+    bc = [(k, x) for k, x in agg.get("context", {}).get("by_context", {}).items() if x["n"] >= MIN_RATE_N]
+    if len(bc) >= 2:
+        (lo_k, lo), (hi_k, hi) = bc[0], bc[-1]
+        r = _ratio(hi, lo)
+        if r and r >= 1.2:
+            out.append(_ins("context", "coach", "Heavy context, more fixes", f"{r:.1f}x",
+                            f"When the context was {hi_k} tokens, your next prompt was a correction {r:.1f}x as often as at {lo_k} "
+                            f"({_pct(hi['rate'])} vs {_pct(lo['rate'])}). Compact or start fresh before it gets that big.",
+                            "Models get worse as input grows, even on simple tasks.", "chroma",
+                            "Big contexts come with big, hard tasks.", hi["n"]))
+
     j = agg.get("juggling", {})
     r = _ratio(j.get("correction_after_switch"), j.get("correction_when_staying"))
     if r and r >= 1.2:
@@ -107,6 +119,16 @@ def build(agg: dict) -> list[dict]:
                         f"{_pct(rp['rate'])} of your follow-ups repeat the prompt before almost word for word.",
                         "About 7% of in-IDE edit requests at Google were near-identical re-prompts, a sign of struggle.", "gcode",
                         "Some repeats are deliberate retries after a reset, which is the right move.", rp["n"]))
+
+    rd = agg.get("context", {}).get("reading", {})
+    if rd.get("n", 0) >= MIN_RATE_N and rd.get("median_wpm"):
+        x = rd["median_wpm"] / 238
+        out.append(_ins("reading", "mirror", "Do you read the replies?", f"{rd['median_wpm']:,} wpm",
+                        f"Measured by the time until your next prompt, you get through Claude's longer replies at {rd['median_wpm']:,} words a minute, "
+                        + (f"{x:.1f}x a careful reader: you skim." if x >= 1.5 else "close to a careful reader." if x >= 0.8
+                           else "slower than a careful reader: you read, think, then answer."),
+                        "Adults read non-fiction at about 238 words a minute.", "brysbaert",
+                        "Skimming is often fine: not every reply needs a full read.", rd["n"]))
 
     cu = agg.get("curiosity", {})
     if cu.get("n", 0) >= MIN_PROMPTS:

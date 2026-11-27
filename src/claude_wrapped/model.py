@@ -30,6 +30,7 @@ class TurnPrompt:
     when: datetime
     words: int
     images: int
+    fix: bool = False  # reads as a correction ("still broken"); the text itself is not kept
 
 
 @dataclass

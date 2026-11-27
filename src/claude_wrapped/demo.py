@@ -80,11 +80,11 @@ def make_demo(root: Path, days: int = 150, seed: int = 7, end: datetime | None =
                     t += timedelta(seconds=work / steps)
                     tools = rng.choices(TOOLS, weights=TOOL_WEIGHTS) if st < steps - 1 else []
                     parts = [{"type": "tool_use", "name": x, "input": {}} for x in tools] or \
-                            [{"type": "text", "text": "Done. " * rng.randint(5, 40)}]
+                            [{"type": "text", "text": "Done. " * rng.choice([20, 60, 150, 250, 400])}]
                     lines.append({"type": "assistant", "sessionId": sid, "cwd": project, "timestamp": t.astimezone().isoformat(),
                                   "message": {"id": f"m{n_msg}-{st}", "model": model, "content": parts,
                                               "usage": {"output_tokens": rng.randint(40, 900), "input_tokens": 50,
-                                                        "cache_read_input_tokens": rng.randint(5_000, 120_000)}}})
+                                                        "cache_read_input_tokens": 25_000 + 9_000 * k + rng.randint(0, 30_000)}}})
                     if tools:
                         lines.append({"type": "user", "uuid": f"r{n_msg}-{st}", "sessionId": sid, "cwd": project,
                                       "timestamp": t.astimezone().isoformat(),
@@ -94,7 +94,7 @@ def make_demo(root: Path, days: int = 150, seed: int = 7, end: datetime | None =
                     lines.append({"type": "user", "uuid": f"i{n_msg}", "sessionId": sid, "cwd": project,
                                   "timestamp": t.astimezone().isoformat(),
                                   "message": {"role": "user", "content": [{"type": "text", "text": "[Request interrupted by user]"}]}})
-                t += timedelta(seconds=rng.choice([20, 40, 60, 90, 180, 400]))
+                t += timedelta(seconds=rng.choice([30, 60, 90, 120, 180, 400]))
             folder = cfg / "projects" / project.replace("/", "-")
             folder.mkdir(parents=True, exist_ok=True)
             mode = rng.choices(["default", "acceptEdits", "plan"], weights=[6, 3, 1])[0]
