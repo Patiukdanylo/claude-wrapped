@@ -4,9 +4,9 @@ Your year with Claude Code as a page of cards: what you did, how you talk to you
 you time. Runs on your machine. Nothing leaves it.
 
 <p>
-<img src=".github/assets/hero.png" width="49%" alt="Hero card: your months with Claude and the hour-of-day fingerprint">
-<img src=".github/assets/streaks.png" width="49%" alt="Streak card: calendar heatmap and prompts per month">
-<img src=".github/assets/fluency.png" width="49%" alt="AI Fluency fingerprint: your share per behaviour against the index">
+<img src=".github/assets/hero.png" width="49%" alt="Hero card: a 3D ring with one spike per day around the shape of your hours">
+<img src=".github/assets/streaks.png" width="49%" alt="Streak card: the longest run as a 3D wave above a calendar of raised blocks">
+<img src=".github/assets/clock.png" width="49%" alt="Prime time card: a 24-hour clock of raised wedges and prompts per weekday">
 <img src=".github/assets/coach.png" width="49%" alt="Coach card: two failed fixes in a row, then reset">
 </p>
 
@@ -51,7 +51,15 @@ python3 -m unittest           # one smoke test
 ```
 
 `wrapped/` is the whole program, standard library only: `history.py` reads, `metrics/` measures, `insights.py`
-judges, `report.py` and `assets/report.html` draw.
+judges, `report.py` fills `assets/report.html`, one self-contained page with fonts inlined and no network access.
+
+That page is built from the Svelte source in `web/`. You only need Node to change the design:
+
+```sh
+cd web && npm install
+npm run dev                   # live preview with demo data (dev:real for yours)
+npm run build                 # writes wrapped/assets/report.html
+```
 
 ## License
 
