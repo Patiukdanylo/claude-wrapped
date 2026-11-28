@@ -1,5 +1,6 @@
 # Personal data never goes in git: prototypes hold one real user's stats and prompt snippets.
 prototype/
+notes/
 private/
 reports/
 out/
@@ -14,6 +15,8 @@ prompts*.json
 # Generated reports
 *-wrapped.html
 wrapped-*.html
+claude-wrapped*.html
+*-share.svg
 
 # Tooling
 __pycache__/

@@ -1,0 +1,10 @@
+{
+  "name": "wrapped",
+  "description": "Your year with Claude Code: a private, local report on how you work with it. Type /wrapped.",
+  "version": "0.3.0",
+  "author": {
+    "name": "Danylo Patiuk"
+  },
+  "repository": "https://github.com/Patiukdanylo/claude-wrapped",
+  "license": "MIT"
+}
