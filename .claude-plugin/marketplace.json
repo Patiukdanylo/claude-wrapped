@@ -1,0 +1,14 @@
+{
+  "name": "claude-wrapped",
+  "description": "Claude Wrapped: a private, local report on how you work with Claude Code.",
+  "owner": {
+    "name": "Danylo Patiuk"
+  },
+  "plugins": [
+    {
+      "name": "wrapped",
+      "source": "./",
+      "description": "Your year with Claude Code: a private, local report on how you work with it. Type /wrapped."
+    }
+  ]
+}

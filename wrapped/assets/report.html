@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Claude Wrapped</title>
+<style>
+/* A reel of full-screen cards in three acts: Wrapped (numbers), Mirror (habits), Coach (tested advice).
+   Self-contained: no fonts, images or scripts load from the network, so the report works offline and leaks nothing. */
+:root{--ink:#0e0e10;--paper:#f7f5ef;--lime:#c8f53c;--pink:#ff5ca8;--cobalt:#2f3dff;--orange:#ff7a1f;--plum:#2b1340;--black:#111113;
+  --display:"Avenir Next Condensed","Arial Narrow","Helvetica Neue",system-ui,sans-serif;
+  --body:"Helvetica Neue",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-snap-type:y proximity}
+body{margin:0;background:var(--black);color:var(--paper);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+
+/* cards and their colour themes */
+.card{position:relative;overflow:hidden;min-height:100vh;display:flex;align-items:center;padding:72px 0;scroll-snap-align:start}
+.in{position:relative;z-index:1;width:100%;max-width:1040px;margin:0 auto;padding:0 28px;display:grid;gap:24px}
+.c-black{background:var(--black);color:var(--paper);--fg:var(--paper);--mark:var(--lime);--soft:rgba(247,245,239,.66);--track:rgba(247,245,239,.13)}
+.c-lime{background:var(--lime);color:var(--ink);--fg:var(--ink);--mark:var(--ink);--soft:rgba(14,14,16,.7);--track:rgba(14,14,16,.13)}
+.c-pink{background:var(--pink);color:var(--ink);--fg:var(--ink);--mark:var(--ink);--soft:rgba(14,14,16,.72);--track:rgba(14,14,16,.14)}
+.c-cobalt{background:var(--cobalt);color:var(--paper);--fg:var(--paper);--mark:var(--lime);--soft:rgba(247,245,239,.78);--track:rgba(247,245,239,.2)}
+.c-orange{background:var(--orange);color:var(--ink);--fg:var(--ink);--mark:var(--ink);--soft:rgba(14,14,16,.72);--track:rgba(14,14,16,.14)}
+.c-plum{background:var(--plum);color:var(--paper);--fg:var(--paper);--mark:var(--pink);--soft:rgba(247,245,239,.72);--track:rgba(247,245,239,.14)}
+.c-paper{background:var(--paper);color:var(--ink);--fg:var(--ink);--mark:var(--ink);--soft:rgba(14,14,16,.66);--track:rgba(14,14,16,.12)}
+
+/* type */
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:0}
+h1,h2{font-family:var(--display);font-weight:800;margin:0;letter-spacing:-.02em;line-height:.92;text-wrap:balance}
+h1{font-size:clamp(56px,9.5vw,124px)}
+h2{font-size:clamp(40px,7vw,88px)}
+.mega{font-family:var(--display);font-weight:800;font-size:clamp(88px,19vw,240px);line-height:.85;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.big{font-family:var(--display);font-weight:800;font-size:clamp(72px,14vw,170px);line-height:.85;letter-spacing:-.03em}
+.lede{font-size:clamp(19px,2.3vw,24px);max-width:36em;color:var(--fg);margin:0;text-wrap:pretty}
+.soft{color:var(--soft)}
+.note{font-size:15px;color:var(--soft);margin:0}
+.n{font-family:var(--mono);font-size:12px}
+
+/* layout */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:28px 48px}
+.group{display:grid;gap:10px;align-content:start}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:22px 18px}
+.stat b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(36px,5vw,56px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{display:block;margin-top:6px;font-size:14px;line-height:1.35;color:var(--soft)}
+
+/* charts */
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(90px,170px) 1fr 64px;gap:12px;align-items:center;font-size:15px}
+.bar i{position:relative;display:block;height:14px;background:var(--track);border-radius:2px}
+.bar i u{display:block;height:100%;background:var(--mark);border-radius:2px}
+.bar i b{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:var(--fg)}
+.bar em{font-style:normal;font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars.wide .bar{grid-template-columns:minmax(90px,170px) 1fr 104px}
+.c-paper .bars.blue u{background:var(--cobalt)}
+.cols{display:flex;align-items:flex-end;gap:4px;height:150px}
+.cols.short{height:96px}
+.cols div{flex:1;background:var(--mark);border-radius:2px 2px 0 0;min-height:2px}
+.axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--soft)}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);gap:3px}
+.heat i{aspect-ratio:1;border-radius:2px;background:var(--track)}
+.heat i.on{background:var(--mark)}
+.clock{width:min(420px,100%);justify-self:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{border:1.5px solid var(--fg);border-radius:99px;padding:4px 12px;font-size:15px}
+.chips small{font-family:var(--mono);color:var(--soft);margin-left:6px}
+
+/* insight cards */
+.ref{font-size:14px;color:var(--soft);border-top:1.5px solid var(--track);padding-top:12px;display:grid;gap:4px;max-width:52em}
+.ref b{color:var(--fg)}
+.share{display:grid;place-items:center}
+.share svg{width:min(460px,100%);height:auto;border-radius:18px;outline:1.5px solid rgba(247,245,239,.18);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.method{font-size:16px;max-width:44em;margin:0;padding-left:1.2em}
+.method li{margin:8px 0}
+
+/* chrome: demo banner, nav dots */
+.banner{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;display:flex;gap:14px;align-items:center;
+  padding:10px 12px 10px 18px;border-radius:99px;background:var(--paper);color:var(--ink);font-size:14px;
+  box-shadow:0 10px 40px rgba(0,0,0,.35);white-space:nowrap;max-width:calc(100vw - 24px)}
+.banner code{font-family:var(--mono);font-size:13px;background:rgba(14,14,16,.08);padding:3px 8px;border-radius:6px;overflow:hidden;text-overflow:ellipsis}
+.banner a{background:var(--ink);color:var(--paper);text-decoration:none;font-weight:600;padding:6px 14px;border-radius:99px}
+nav.dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);display:grid;gap:7px;z-index:5;mix-blend-mode:difference}
+nav.dots a{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.45}
+nav.dots a:hover{opacity:1}
+body.only nav.dots,body.only .banner{display:none}
+
+@media (max-width:760px){
+  .two{grid-template-columns:1fr}
+  .groups{grid-template-columns:1fr}
+  .bar{grid-template-columns:90px 1fr 52px}
+  .bars.wide .bar{grid-template-columns:90px 1fr 92px}
+  .banner span{display:none}
+}
+@media print{.card{min-height:0;break-inside:avoid}nav.dots,.banner{display:none}}
+</style>
+</head>
+<body>
+<main id="reel"></main>
+<script id="data" type="application/json">__DATA__</script>
+<script id="sharecard" type="text/plain">__SHARE__</script>
+<script>
+"use strict";
+(() => {
+const D = JSON.parse(document.getElementById("data").textContent);
+const SHARE = document.getElementById("sharecard").textContent;
+const REPO = "https://github.com/Patiukdanylo/claude-wrapped";
+
+/* ---- formatting ---- */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
+const fmt = n => n == null ? "–" : Number(n).toLocaleString("en-US");
+const pct = x => x == null ? "–" : (x > 0 && x < 0.01 ? (x * 100).toFixed(1) : Math.round(x * 100)) + "%";
+const hour = h => h == null ? "–" : String(h).padStart(2, "0") + ":00";
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const day = iso => iso ? `${+iso.slice(8, 10)} ${MONTHS[iso.slice(5, 7) - 1]}` : "–";
+const fullDay = iso => `${day(iso)} ${iso.slice(0, 4)}`;
+const minutes = m => m == null ? "–" : m < 60 ? Math.round(m) + " min" : Math.floor(m / 60) + "h " + String(Math.round(m % 60)).padStart(2, "0") + "m";
+const month = key => `${MONTHS[key.slice(5, 7) - 1]} ${key.slice(2, 4)}`;
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const max = xs => Math.max(0, ...xs) || 1;
+
+/* ---- building blocks: each returns an HTML string ---- */
+const eyebrow = t => `<p class="eyebrow">${esc(t)}</p>`;
+const stats = list => `<div class="stats">${list.map(([n, label]) => `<div class="stat"><b>${n}</b><span>${label}</span></div>`).join("")}</div>`;
+/* rows: [label, value, shown text?] */
+const bars = (rows, top, cls = "") => `<div class="bars ${cls}">${rows.map(([label, v, shown]) =>
+  `<div class="bar"><span>${esc(label)}</span><i><u style="width:${(100 * (v || 0) / (top || max(rows.map(r => r[1])))).toFixed(1)}%"></u></i><em>${shown ?? fmt(v)}</em></div>`).join("")}</div>`;
+const group = (title, rows, top) => rows.length > 1 ? `<div class="group">${eyebrow(title)}${bars(rows, top)}</div>` : "";  // one bar compares nothing
+const MIN_N = 40;  // same floor as the insight rules: smaller groups are hidden, not guessed
+const rateRows = (obj, label = k => k) => Object.entries(obj || {}).filter(([, r]) => r.n >= MIN_N).map(([k, r]) => [label(k), r.rate, pct(r.rate)]);
+const cols = (values, labels, cls = "") => `<div class="cols ${cls}">${values.map((v, i) =>
+  `<div title="${esc(labels[i] + ": " + v)}" style="height:${(100 * v / max(values)).toFixed(1)}%"></div>`).join("")}</div>`;
+const axis = labels => `<div class="axis">${labels.map(l => `<span>${esc(l)}</span>`).join("")}</div>`;
+const ref = (baseline, source, caveat, n) => `<div class="ref">
+  ${baseline ? `<span><b>Compared with:</b> ${esc(baseline)} <a href="${esc(source.url)}" rel="noreferrer">${esc(source.name)}</a></span>` : ""}
+  ${caveat ? `<span><b>Caveat:</b> ${esc(caveat)}</span>` : ""}${n != null ? `<span class="n">n = ${fmt(n)}</span>` : ""}</div>`;
+
+/* 24 petals around a circle, one per hour, length = prompts in that hour */
+function fingerprint(hours, size) {
+  const m = max(hours), c = size / 2, r0 = size * .1, r1 = size * .4, at = (h, r) => [c + Math.cos(h / 24 * 2 * Math.PI - Math.PI / 2) * r, c + Math.sin(h / 24 * 2 * Math.PI - Math.PI / 2) * r];
+  const tips = hours.map((v, h) => at(h, r0 + (r1 - r0) * Math.sqrt(v / m)));
+  const petals = tips.map(([x, y], h) => { const [x0, y0] = at(h, r0); return `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; }).join("");
+  const ticks = [0, 6, 12, 18].map(h => { const [x, y] = at(h, r1 + size * .06); return `<text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}">${hour(h).slice(0, 2)}</text>`; }).join("");
+  return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Prompts by hour of day">
+    <path d="M${tips.map(p => p.map(n => n.toFixed(1)).join(",")).join("L")}Z" fill="var(--pink)" opacity=".9"/>
+    <g stroke="var(--lime)" stroke-width="${(size / 90).toFixed(1)}" stroke-linecap="round">${petals}</g>
+    <circle cx="${c}" cy="${c}" r="${r0 * .55}" fill="var(--lime)"/>
+    <g font-size="${Math.round(size / 30)}" text-anchor="middle" fill="currentColor" opacity=".6" font-family="ui-monospace,Menlo,monospace">${ticks}</g></svg>`;
+}
+
+/* ---- the cards: each returns {color, html}, or nothing when its data is missing ---- */
+const V = D.volume, R = D.rhythm, C = D.corrections;
+const insight = id => D.insights.find(i => i.id === id);
+
+function hero() {
+  const days = V.span_days, title = days >= 330 ? "Your year" : days >= 60 ? `Your ${Math.round(days / 30.4)} months`
+    : `Your ${Math.max(1, Math.round(days / 7))} week${days >= 11 ? "s" : ""}`;
+  const span = V.first_day ? `${fullDay(V.first_day)} – ${fullDay(D.meta.generated)}` : "";
+  return {color: "black", html: `<div class="two"><div class="group" style="gap:20px">${eyebrow("Claude Wrapped · " + span)}
+    <h1>${esc(title)}<br>with Claude</h1><p class="lede soft">${fmt(V.prompts)} prompts, read on your own machine. Nothing left it.</p></div>
+    <div class="clock">${fingerprint(R.hours, 420)}</div></div>`};
+}
+
+function volume() {
+  return {color: "lime", html: `${eyebrow("Act 1 · Wrapped")}<div class="mega">${fmt(V.prompts)}</div>
+    <p class="lede">prompts typed into Claude Code over ${fmt(V.active_days)} active days. That is ${fmt(V.per_active_day)} a day when you showed up.</p>
+    ${stats([[fmt(V.words), "words typed"], [fmt(V.sessions), "sessions"], [fmt(V.projects), "projects"],
+             [fmt(V.images), "screenshots"], [fmt(V.commands), "slash commands"], [fmt(V.pasted_lines), "lines pasted"]])}`};
+}
+
+function rhythm() {
+  const peak = insight("peak");
+  return {color: "cobalt", html: `${eyebrow("When you work")}<h2>Peak hour ${hour(R.peak_hour)}</h2>
+    ${cols(R.hours, R.hours.map((_, h) => hour(h)))}${axis(["00", "06", "12", "18", "23"])}
+    <div class="two">${bars(R.weekdays.map((v, i) => [DAYS[i], v]))}
+      ${stats([[fmt(R.after_midnight), "prompts between midnight and 5"], [pct(R.weekend_share), "on weekends"]])}</div>
+    ${peak ? ref(peak.baseline, peak.source, peak.caveat) : ""}`};
+}
+
+function streaks() {
+  const S = D.streaks, days = R.days, keys = Object.keys(days);
+  if (!keys.length) return;
+  const start = new Date(keys[0] + "T12:00:00"), end = new Date(D.meta.generated), top = max(Object.values(days));
+  start.setDate(start.getDate() - (start.getDay() + 6) % 7);  // back to Monday
+  let cells = "", weeks = 0;
+  for (const d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, v = days[k] || 0;
+    if (d.getDay() === 1) weeks++;
+    cells += `<i title="${k}: ${v}"${v ? ` class="on" style="opacity:${(0.25 + 0.75 * Math.sqrt(v / top)).toFixed(2)}"` : ""}></i>`;
+  }
+  const months = Object.keys(R.months), busy = R.busiest_day || {};
+  return {color: "plum", html: `${eyebrow("Every day you showed up")}<h2>${S.longest}-day streak</h2>
+    <p class="lede soft">Longest run ${day(S.longest_from)} to ${day(S.longest_to)}. Current streak: ${S.current} day${S.current === 1 ? "" : "s"}.
+    Busiest day: ${fmt(busy.prompts)} prompts on ${day(busy.date)}.</p>
+    <div class="heat" style="grid-template-columns:repeat(${weeks},minmax(0,1fr));max-width:${weeks * 24}px">${cells}</div>
+    ${months.length > 1 ? cols(months.map(m => R.months[m]), months, "short") + axis(months.map(month)) : ""}`};
+}
+
+function records() {
+  const REC = D.records || {}, A = D.autonomy || {}, cmd = (REC.top_commands || [])[0];
+  const list = [[fmt(REC.burst_10min?.prompts), "prompts in 10 minutes, your fastest burst"],
+                [fmt(REC.longest_prompt?.words), "words in your longest prompt"],
+                [fmt(D.sessions?.longest?.prompts), "prompts in your longest session"]];
+  if (A.available) list.push([minutes(A.longest_turn.minutes), "longest Claude worked on one prompt"],
+                             [`${A.leverage.prompt_words} → ${fmt(A.leverage.tool_calls)}`, "words typed → tool calls, your best leverage"]);
+  if (cmd) list.push([fmt(cmd[1]), `times you ran ${esc(cmd[0])}`]);
+  return {color: "orange", html: `${eyebrow("Records")}<h2>Personal bests</h2>${stats(list)}`};
+}
+
+function claudeSide() {
+  const T = D.tools;
+  if (!T?.available) return;
+  const models = Object.entries(T.models).slice(0, 4).map(([m, n]) => [m.replace(/^claude-/, ""), n]);
+  return {color: "paper", html: `${eyebrow("Claude's side")}<h2>${fmt(T.tool_calls)} tool calls</h2>
+    <p class="lede soft">Claude wrote ${fmt(T.words_back)} words back, ${T.words_back_per_word_typed ?? "–"} for every word you typed.
+    ${fmt(T.subagents)} subagents launched, ${fmt(T.skills)} skills used.${T.you_are_right ? ` It told you “you're right” ${fmt(T.you_are_right)} times.` : ""}</p>
+    <div class="groups"><div class="group">${eyebrow("Top tools")}${bars(T.top_tools.slice(0, 8))}</div>
+    <div class="group">${eyebrow("Models")}${bars(models)}</div></div>`};
+}
+
+function words() {
+  const W = D.words, typos = D.typos?.top || [];
+  if (!W.top_words?.length) return;
+  const scripts = Object.entries(W.scripts).map(([s, n]) => `${esc(s)} (${fmt(n)})`).join(", ");
+  return {color: "pink", html: `${eyebrow("Your words")}<h2>${esc(W.top_words[0][0])}</h2>
+    <p class="lede">Your most-typed word. Median prompt: ${W.median_words} words.</p>
+    <div class="chips">${W.top_words.slice(0, 24).map(([w, n]) => `<span>${esc(w)}<small>${fmt(n)}</small></span>`).join("")}</div>
+    ${W.non_latin_share ? `<p class="note">${pct(W.non_latin_share)} of your prompts use another script: ${scripts}.</p>` : ""}
+    ${typos.length ? `<p class="note">Favourite typos: ${typos.slice(0, 5).map(([t, fix]) => `<b>${esc(t)}</b> (${esc(fix)})`).join(", ")} · ${D.typos.per_1000_words} per 1,000 words</p>` : ""}`};
+}
+
+function tone() {
+  const T = D.tone, heat = T.temperature_by_time || {};
+  const rows = [["please", T.counts.please, pct(T.shares.please)], ["thanks", T.counts.thanks, pct(T.shares.thanks)],
+                ["praise", T.counts.praise, pct(T.shares.praise)], ["swearing", T.counts.swear, pct(T.shares.swear)],
+                ["corrections", Math.round((C.overall.rate || 0) * C.overall.n), pct(C.overall.rate)]];
+  return {color: "black", html: `${eyebrow("Act 2 · Mirror")}<h2>How you talk to it</h2>
+    <div class="groups"><div class="group">${eyebrow("Share of prompts")}${bars(rows)}</div>
+    ${group("Praise or swearing, by time of day", Object.entries(heat).map(([k, v]) => [k, v || 0, pct(v)]))}</div>`};
+}
+
+function fluency() {
+  const F = D.fluency;
+  if (!F || F.sessions < 20) return;
+  const rows = Object.entries(F.behaviours).map(([k, b]) => `<div class="bar"><span>${esc(k)}</span>
+    <i><u style="width:${(100 * (b.you || 0)).toFixed(1)}%"></u><b style="left:${(100 * b.index).toFixed(1)}%"></b></i><em>${pct(b.you)} / ${pct(b.index)}</em></div>`);
+  return {color: "paper", html: `${eyebrow("Mirror · AI Fluency fingerprint")}<h2>How you steer</h2>
+    <p class="lede soft">Share of your ${fmt(F.sessions)} sessions (4+ prompts) that show each behaviour at least once. The black tick is the AI Fluency Index.</p>
+    <div class="bars wide blue">${rows.join("")}</div>
+    ${ref("9,830 Claude.ai conversations, January 2026.", {name: "Anthropic, AI Fluency Index", url: "https://academy.claude.com/tutorials/the-ai-fluency-index"},
+          "Rough word-list proxies against a classifier, and coding sessions against chats. Read the shape, not the score.")}`};
+}
+
+function insightCard(i) {
+  const label = {coach: "Coach · tested on your data", mirror: "Mirror", wrapped: "Wrapped"}[i.layer] || "";
+  return {id: "i-" + i.id, html: `${eyebrow(label)}<h2>${esc(i.title)}</h2><div class="big">${esc(i.big)}</div>
+    <p class="lede">${esc(i.text)}</p>${ref(i.baseline, i.source, i.caveat, i.n)}`};
+}
+
+function coach() {
+  const chain = C.by_previous_corrections || {}, ctx = D.context?.by_context || {};
+  const groups = [
+    group("After failed fixes in a row", ["0", "1", "2+"].filter(k => chain[k]?.n >= MIN_N).map(k =>
+      [k === "0" ? "first try" : `after ${k} failed`, chain[k].rate, pct(chain[k].rate)])),
+    group("By time of day", rateRows(C.by_time)),
+    group("By context size", rateRows(ctx, k => k + " tokens")),
+    group("By project", (C.by_project || []).map(([p, r]) => [p, r.rate, pct(r.rate)])),
+    group("How failure runs ended", Object.entries(C.run_endings || {})),
+  ].join("");
+  const tested = D.insights.some(i => i.layer === "coach");
+  return {color: "plum", html: `${eyebrow("Act 3 · Coach")}<h2>Where the time goes</h2>
+    <p class="lede soft">${pct(C.overall.rate)} of your prompts are some version of “that did not work”. Correction rates below show what makes that likelier, measured on your own history.</p>
+    <div class="groups">${groups}</div>
+    ${tested ? "" : `<p>Not enough history yet for tested advice. Insights appear once each group has 40+ prompts.</p>`}`};
+}
+
+function persona() {
+  const P = D.persona;
+  if (!P) return;
+  return {color: "lime", html: `${eyebrow("Your persona")}<h1>${esc(P.name)}</h1>
+    <p class="lede">${esc(P.why)} Runner-up: ${esc(P.runner_up)}.</p>
+    <p class="note">Picked from measured behaviour (hours, streaks, prompt length, questions, parallel sessions), never from guesses.</p>`};
+}
+
+function share() {
+  return {color: "black", html: `${eyebrow("Share card · contains no prompt text")}<div class="share">${SHARE}</div>`};
+}
+
+function method() {
+  return {color: "paper", html: `${eyebrow("Method")}<h2>How this was made</h2><ul class="method">
+    <li>Read from <code>history.jsonl</code> and session transcripts in ${esc(D.meta.sources.join(", "))}, on this machine only.</li>
+    <li>Prompts are what you typed: no slash commands, no <code>!</code> shell lines. Replies are de-duplicated by message id.</li>
+    <li>Corrections are prompts with words like still, again, broken, wrong, not working. Word lists miss sarcasm and context.</li>
+    <li>Every insight needs 40+ prompts per group, a baseline, a source and a caveat. Below that, it is hidden.</li>
+    <li>Associations, not causes: harder bugs need more tries no matter when you work on them.</li></ul>
+    <p class="note n">claude-wrapped ${esc(D.meta.version)} · generated ${esc(D.meta.generated)}${D.meta.redacted ? " · redacted" : ""}</p>`};
+}
+
+/* ---- the reel: Wrapped, Mirror, Coach, finale ---- */
+const of = layer => D.insights.filter(i => i.layer === layer && i.id !== "peak").map(insightCard);  // peak sits on the rhythm card
+const reel = [
+  {id: "hero", ...hero()}, {id: "volume", ...volume()}, {id: "rhythm", ...rhythm()}, {id: "streaks", ...streaks()},
+  {id: "records", ...records()}, {id: "claude", ...claudeSide()}, {id: "words", ...words()},
+  {id: "tone", ...tone()}, {id: "fluency", ...fluency()}, ...of("wrapped"), ...of("mirror"),
+  {id: "coach", ...coach()}, ...of("coach"),
+  {id: "persona", ...persona()}, {id: "share", ...share()}, {id: "method", ...method()},
+].filter(c => c.html);
+
+/* insight cards take the next colour that differs from both neighbours */
+const PALETTE = ["lime", "cobalt", "pink", "plum", "orange", "paper"];
+let turn = 0;
+reel.forEach((c, k) => {
+  if (c.color) return;
+  const near = [reel[k - 1]?.color, reel[k + 1]?.color];
+  while (near.includes(PALETTE[turn % PALETTE.length])) turn++;
+  c.color = PALETTE[turn++ % PALETTE.length];
+});
+
+const main = document.getElementById("reel");
+main.innerHTML = reel.map(c => `<section class="card c-${c.color}" id="${c.id}"><div class="in">${c.html}</div></section>`).join("");
+
+/* ---- chrome: demo banner, nav dots, story-mode keys, #only=<card> for screenshots ---- */
+if (D.meta.demo) document.body.insertAdjacentHTML("beforeend", `<div class="banner"><span>Demo report for a synthetic user. Get yours:</span>
+  <code>/plugin marketplace add Patiukdanylo/claude-wrapped</code><a href="${REPO}" rel="noreferrer">GitHub</a></div>`);
+document.body.insertAdjacentHTML("beforeend", `<nav class="dots">${reel.map(c => `<a href="#${c.id}" title="${c.id}"></a>`).join("")}</nav>`);
+
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const step = {ArrowDown: 1, ArrowRight: 1, j: 1, " ": e.shiftKey ? -1 : 1, ArrowUp: -1, ArrowLeft: -1, k: -1}[e.key];
+  if (!step) return;
+  const cards = [...document.querySelectorAll(".card")], y = window.scrollY + 4;
+  const cur = cards.reduce((at, c, i) => c.offsetTop <= y ? i : at, 0);
+  const next = cards[Math.max(0, Math.min(cards.length - 1, cur + step))];
+  e.preventDefault();
+  next.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+});
+
+const only = /[#&]only=([\w-]+)/.exec(location.hash);
+if (only) {
+  document.body.classList.add("only");
+  document.querySelectorAll(".card").forEach(c => { if (c.id !== only[1]) c.remove(); });
+}
+})();
+</script>
+</body>
+</html>
